@@ -6,8 +6,8 @@ import logging
 from pathlib import Path
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
+from homeassistant.core import Event, HomeAssistant
 
 from .const import DOMAIN, FRONTEND_DIR, FRONTEND_URL
 from .coordinator import AdaptiveGrowthLightCoordinator
@@ -29,53 +29,147 @@ except ImportError:
     StaticPathConfig = None
 
 
+async def _async_get_version(hass: HomeAssistant) -> str:
+    """Resolve integration version asynchronously for cache-busting and device info."""
+    try:
+        from homeassistant.loader import async_get_integration
+
+        integration = await async_get_integration(hass, DOMAIN)
+        if integration and integration.version:
+            return str(integration.version)
+    except Exception:  # pylint: disable=broad-except
+        pass
+    return "1.1.7"
+
+
 async def async_register_frontend(hass: HomeAssistant) -> None:
     """Register frontend static path and automatically register the Lovelace card."""
-    if hass.data.setdefault(f"{DOMAIN}_frontend_registered", False):
-        return
-    hass.data[f"{DOMAIN}_frontend_registered"] = True
+    state = hass.data.get(f"{DOMAIN}_frontend_registered")
+    if not isinstance(state, dict):
+        state = {
+            "static": False,
+            "extra_js": False,
+            "lovelace": False,
+            "startup_listener": False,
+        }
+        hass.data[f"{DOMAIN}_frontend_registered"] = state
 
-    card_path = Path(__file__).parent / FRONTEND_DIR / "adaptive-growth-light-card.js"
-    if hasattr(hass, "http") and hass.http and card_path.exists():
-        if hasattr(hass.http, "async_register_static_paths") and StaticPathConfig:
-            await hass.http.async_register_static_paths([
-                StaticPathConfig(
-                    url_path=FRONTEND_URL,
-                    path=str(card_path),
-                    cache_headers=False,
+    version = await _async_get_version(hass)
+    versioned_url = f"{FRONTEND_URL}?v={version}"
+
+    # 1. Serve the JS bundle over HTTP with cache headers enabled (safe because URL is versioned)
+    if not state["static"]:
+        card_path = Path(__file__).parent / FRONTEND_DIR / "adaptive-growth-light-card.js"
+        if hasattr(hass, "http") and hass.http and card_path.exists():
+            if hasattr(hass.http, "async_register_static_paths") and StaticPathConfig:
+                await hass.http.async_register_static_paths(
+                    [
+                        StaticPathConfig(
+                            url_path=FRONTEND_URL,
+                            path=str(card_path),
+                            cache_headers=True,
+                        )
+                    ]
                 )
-            ])
-        elif hasattr(hass.http, "register_static_path"):
-            hass.http.register_static_path(
-                FRONTEND_URL,
-                str(card_path),
-                cache_headers=False,
-            )
-        _LOGGER.debug("Registered static path for Adaptive Growth Light Card: %s", FRONTEND_URL)
+                state["static"] = True
+            elif hasattr(hass.http, "register_static_path"):
+                hass.http.register_static_path(
+                    FRONTEND_URL,
+                    str(card_path),
+                    cache_headers=True,
+                )
+                state["static"] = True
+            if state["static"]:
+                _LOGGER.debug(
+                    "Registered static path for Adaptive Growth Light Card: %s",
+                    FRONTEND_URL,
+                )
 
-    # Automatically load the card module in Home Assistant frontend
-    if "frontend" in hass.config.components:
+    # 2. Preload the versioned module via HA frontend extra JS URL (loads immediately on page open)
+    if not state["extra_js"] and "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, FRONTEND_URL)
-        _LOGGER.debug("Auto-registered Lovelace card module URL: %s", FRONTEND_URL)
 
-    # Also automatically register in Lovelace storage resources if available
-    try:
-        lovelace_data = hass.data.get("lovelace")
-        if lovelace_data and hasattr(lovelace_data, "resources"):
-            res_col = lovelace_data.resources
-            if hasattr(res_col, "async_items") and hasattr(res_col, "async_create_item"):
+        add_extra_js_url(hass, versioned_url)
+        state["extra_js"] = True
+        _LOGGER.debug("Auto-registered Lovelace card module URL: %s", versioned_url)
+
+    # 3. Register/update the exact same versioned URL in Lovelace storage resources
+    if not state["lovelace"]:
+        try:
+            lovelace_data = hass.data.get("lovelace")
+            res_col = None
+            if lovelace_data is not None:
+                if hasattr(lovelace_data, "resources"):
+                    res_col = lovelace_data.resources
+                elif isinstance(lovelace_data, dict):
+                    res_col = lovelace_data.get("resources")
+
+            if (
+                res_col is not None
+                and hasattr(res_col, "async_items")
+                and hasattr(res_col, "async_create_item")
+            ):
                 if not getattr(res_col, "loaded", True):
                     await res_col.async_load()
-                existing_urls = [item.get("url") for item in res_col.async_items()]
-                if FRONTEND_URL not in existing_urls:
-                    await res_col.async_create_item({
-                        "res_type": "module",
-                        "url": FRONTEND_URL,
-                    })
-                    _LOGGER.info("Auto-registered %s in Lovelace dashboard resources", FRONTEND_URL)
-    except Exception as err:
-        _LOGGER.debug("Could not auto-add to Lovelace storage collection: %s", err)
+
+                matching_items = [
+                    item
+                    for item in res_col.async_items()
+                    if isinstance(item.get("url"), str)
+                    and item["url"].startswith(FRONTEND_URL)
+                ]
+
+                if not matching_items:
+                    await res_col.async_create_item(
+                        {
+                            "res_type": "module",
+                            "url": versioned_url,
+                        }
+                    )
+                    _LOGGER.info(
+                        "Auto-registered %s in Lovelace dashboard resources",
+                        versioned_url,
+                    )
+                else:
+                    primary = matching_items[0]
+                    if (
+                        primary.get("url") != versioned_url
+                        and primary.get("id")
+                        and hasattr(res_col, "async_update_item")
+                    ):
+                        await res_col.async_update_item(
+                            primary["id"],
+                            {"res_type": "module", "url": versioned_url},
+                        )
+                        _LOGGER.info(
+                            "Updated Lovelace resource URL to %s", versioned_url
+                        )
+
+                    # Clean up any duplicate entries pointing to our card
+                    for dup in matching_items[1:]:
+                        if dup.get("id") and hasattr(res_col, "async_delete_item"):
+                            await res_col.async_delete_item(dup["id"])
+                            _LOGGER.debug(
+                                "Removed duplicate Lovelace resource: %s",
+                                dup.get("url"),
+                            )
+
+                state["lovelace"] = True
+        except Exception as err:  # pylint: disable=broad-except
+            _LOGGER.debug("Could not auto-add to Lovelace storage collection: %s", err)
+
+    # 4. If frontend or lovelace was not ready yet at startup, retry once HA finishes starting
+    if (
+        not (state["static"] and state["extra_js"] and state["lovelace"])
+        and not state["startup_listener"]
+        and not hass.is_running
+    ):
+        state["startup_listener"] = True
+
+        async def _on_ha_started(_event: Event) -> None:
+            await async_register_frontend(hass)
+
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _on_ha_started)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -89,17 +183,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_register_frontend(hass)
     hass.data.setdefault(DOMAIN, {})
 
-    sw_version = "1.1.6"
-    try:
-        from homeassistant.loader import async_get_integration
-        integration = await async_get_integration(hass, DOMAIN)
-        if integration and integration.version:
-            sw_version = str(integration.version)
-    except Exception:
-        pass
+    sw_version = await _async_get_version(hass)
+    config_data = {**entry.data, **entry.options}
 
     coordinator = AdaptiveGrowthLightCoordinator(
-        hass, entry.entry_id, entry.data, sw_version=sw_version
+        hass, entry.entry_id, config_data, sw_version=sw_version
     )
     await coordinator.async_setup()
 

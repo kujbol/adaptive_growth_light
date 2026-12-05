@@ -35,7 +35,23 @@
           "confirm": "Zapisz i aktywuj doświetlanie",
           "back": "⬅ Wróć do edycji parametrów"
         }
+      },
+      "reconfigure": {
+        "title": "Zmień urządzenie doświetlania",
+        "description": "Zmień sterowaną encję światła lub przełącznika (np. przy zmianie gniazdka Wi-Fi na Zigbee) z zachowaniem wszystkich ustawień harmonogramu.",
+        "data": {
+          "target_entity": "Światło lub przełącznik doświetlania",
+          "name": "Nazwa (opcjonalnie)"
+        },
+        "data_description": {
+          "target_entity": "Wybierz nową encję przełącznika lub światła do sterowania.",
+          "name": "Pozostaw puste, aby wygenerować nazwę na podstawie wybranej encji."
+        }
       }
+    },
+    "abort": {
+      "reconfigure_successful": "Konfiguracja urządzenia została pomyślnie zaktualizowana.",
+      "reconfigure_failed": "Nie udało się odnaleźć wpisu konfiguracji do aktualizacji."
     }
   },
   "options": {

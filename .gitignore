@@ -48,3 +48,7 @@ htmlcov/
 *.key
 *.token
 *.secret
+
+# Node
+node_modules/
+

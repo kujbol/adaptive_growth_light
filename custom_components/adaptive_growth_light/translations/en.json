@@ -35,7 +35,23 @@
           "confirm": "Save and Enable Lighting",
           "back": "⬅ Back to Adjust Settings"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Plant Light Entity",
+        "description": "Change the controlled light or switch entity (for example when replacing a Wi-Fi switch with a Zigbee one) while keeping all schedule settings.",
+        "data": {
+          "target_entity": "Plant Light / Switch Entity",
+          "name": "Name (optional)"
+        },
+        "data_description": {
+          "target_entity": "Select the new switch or light entity to control.",
+          "name": "Leave blank to automatically name after the selected entity."
+        }
       }
+    },
+    "abort": {
+      "reconfigure_successful": "Plant light configuration updated successfully.",
+      "reconfigure_failed": "Could not find the configuration entry to update."
     }
   },
   "options": {

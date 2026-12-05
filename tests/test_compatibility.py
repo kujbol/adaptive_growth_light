@@ -24,7 +24,7 @@ async def test_legacy_http_register_static_path(hass: HomeAssistant) -> None:
     mock_http.register_static_path.assert_called_once()
     args, kwargs = mock_http.register_static_path.call_args
     assert args[0] == FRONTEND_URL
-    assert kwargs.get("cache_headers") is False
+    assert kwargs.get("cache_headers") is True
 
 
 async def test_modern_http_async_register_static_paths(hass: HomeAssistant) -> None:

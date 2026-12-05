@@ -106,7 +106,7 @@ async def test_async_setup_with_http(hass: HomeAssistant) -> None:
 
 
 async def test_auto_register_frontend_resource(hass: HomeAssistant) -> None:
-    """Verify that frontend extra_js_url is auto-registered."""
+    """Verify that versioned frontend extra_js_url is auto-registered."""
     from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
     from custom_components.adaptive_growth_light import async_register_frontend
     from custom_components.adaptive_growth_light.const import FRONTEND_URL, DOMAIN
@@ -118,7 +118,67 @@ async def test_auto_register_frontend_resource(hass: HomeAssistant) -> None:
 
     await async_register_frontend(hass)
 
-    assert FRONTEND_URL in hass.data[DATA_EXTRA_MODULE_URL]
+    assert any(
+        url.startswith(f"{FRONTEND_URL}?v=")
+        for url in hass.data[DATA_EXTRA_MODULE_URL]
+    )
+
+
+async def test_frontend_registration_retries_when_frontend_loads_late(hass: HomeAssistant) -> None:
+    """Verify frontend JS registration retries if integration sets up before frontend loads."""
+    from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+    from custom_components.adaptive_growth_light import async_register_frontend
+    from custom_components.adaptive_growth_light.const import FRONTEND_URL, DOMAIN
+
+    hass.data.pop(f"{DOMAIN}_frontend_registered", None)
+    if "frontend" in hass.config.components:
+        hass.config.components.remove("frontend")
+    hass.data[DATA_EXTRA_MODULE_URL] = set()
+
+    # First call happens before 'frontend' is loaded
+    await async_register_frontend(hass)
+    assert len(hass.data[DATA_EXTRA_MODULE_URL]) == 0
+
+    # Later 'frontend' loads and registration runs again
+    hass.config.components.add("frontend")
+    await async_register_frontend(hass)
+    assert any(
+        url.startswith(f"{FRONTEND_URL}?v=")
+        for url in hass.data[DATA_EXTRA_MODULE_URL]
+    )
+
+
+async def test_lovelace_resource_updates_unversioned_and_deduplicates(hass: HomeAssistant) -> None:
+    """Verify legacy unversioned Lovelace resources are migrated to ?v= and duplicates removed."""
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, MagicMock
+    from custom_components.adaptive_growth_light import async_register_frontend
+    from custom_components.adaptive_growth_light.const import FRONTEND_URL, DOMAIN
+
+    hass.data.pop(f"{DOMAIN}_frontend_registered", None)
+
+    mock_resources = MagicMock()
+    mock_resources.loaded = True
+    mock_resources.async_items = MagicMock(
+        return_value=[
+            {"id": "res_1", "res_type": "module", "url": FRONTEND_URL},
+            {"id": "res_2", "res_type": "module", "url": f"{FRONTEND_URL}?v=1.0.0"},
+        ]
+    )
+    mock_resources.async_create_item = AsyncMock()
+    mock_resources.async_update_item = AsyncMock()
+    mock_resources.async_delete_item = AsyncMock()
+
+    hass.data["lovelace"] = SimpleNamespace(resources=mock_resources)
+
+    await async_register_frontend(hass)
+
+    mock_resources.async_create_item.assert_not_awaited()
+    mock_resources.async_update_item.assert_awaited_once()
+    update_id, update_payload = mock_resources.async_update_item.call_args[0]
+    assert update_id == "res_1"
+    assert update_payload["url"].startswith(f"{FRONTEND_URL}?v=")
+    mock_resources.async_delete_item.assert_awaited_once_with("res_2")
 
 
 def test_brand_assets_validity() -> None:
@@ -185,7 +245,10 @@ def test_card_visual_editor_definition() -> None:
     assert "static getStubConfig(hass)" in content, "Card must implement static getStubConfig for smart entity preselection"
 
     # Verify Editor class and registration
-    assert "class AdaptiveGrowthLightCardEditor extends HTMLElement" in content
+    assert (
+        "class AdaptiveGrowthLightCardEditor extends HTMLElement" in content
+        or "AdaptiveGrowthLightCardEditor = class extends HTMLElement" in content
+    ), "Editor class extending HTMLElement must be present in card script"
     assert 'customElements.define("adaptive-growth-light-card-editor", AdaptiveGrowthLightCardEditor)' in content
 
     # Verify entity filtering for adaptive growth light

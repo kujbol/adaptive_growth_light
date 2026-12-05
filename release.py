@@ -19,6 +19,8 @@ from pathlib import Path
 # Paths
 ROOT_DIR = Path(__file__).parent.resolve()
 MANIFEST_PATH = ROOT_DIR / "custom_components" / "adaptive_growth_light" / "manifest.json"
+PACKAGE_JSON_PATH = ROOT_DIR / "package.json"
+FRONTEND_CONSTANTS_PATH = ROOT_DIR / "frontend" / "src" / "constants.js"
 JS_PATH = ROOT_DIR / "custom_components" / "adaptive_growth_light" / "frontend" / "adaptive-growth-light-card.js"
 
 # Security check regexes
@@ -29,8 +31,8 @@ SUSPICIOUS_PATTERNS = [
     (re.compile(r"""(?i)(api[_-]?key|secret[_-]?key|auth[_-]?token)\s*[:=]\s*['\"][A-Za-z0-9_\-]{20,}['\"]"""), "Generic Secret/Token"),
 ]
 
-IGNORED_SCAN_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache"}
-IGNORED_SCAN_FILES = {"release.py"}
+IGNORED_SCAN_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "node_modules"}
+IGNORED_SCAN_FILES = {"release.py", "package-lock.json"}
 
 
 def check_for_credentials() -> bool:
@@ -81,13 +83,66 @@ def determine_version(requested_version: str | None, current_version: str) -> st
     raise ValueError(f"Cannot auto-bump current version '{current_version}'. Please specify manually.")
 
 
+def run_tests() -> bool:
+    """Run pytest test suite and frontend test suite."""
+    print("\n🧪 Running tests prior to release...")
+
+    # 1. Frontend tests
+    if shutil.which("npm"):
+        print("  Running npm test (frontend test runner)...")
+        try:
+            subprocess.run(["npm", "test"], cwd=ROOT_DIR, check=True)
+            print("  ✅ Frontend tests passed!")
+        except subprocess.CalledProcessError:
+            print("  ❌ Frontend tests failed!")
+            return False
+    else:
+        print("  ⚠️ npm not found, skipping frontend tests.")
+
+    # 2. Python tests
+    pytest_bin = ROOT_DIR / ".venv" / "bin" / "pytest"
+    if not pytest_bin.exists():
+        pytest_bin = shutil.which("pytest")
+
+    if pytest_bin:
+        print("  Running pytest...")
+        try:
+            subprocess.run([str(pytest_bin), "-v"], cwd=ROOT_DIR, check=True)
+            print("  ✅ Python tests passed!")
+        except subprocess.CalledProcessError:
+            print("  ❌ Python tests failed!")
+            return False
+    else:
+        print("  ⚠️ pytest not found, skipping Python tests.")
+
+    return True
+
+
+def build_frontend_bundle() -> bool:
+    """Build the frontend bundle into custom_components/.../adaptive-growth-light-card.js."""
+    if not shutil.which("npm"):
+        print("  ⚠️ npm not found, skipping frontend bundle build.")
+        return True
+
+    print("🔨 Building frontend bundle (npm run build)...")
+    try:
+        subprocess.run(["npm", "run", "build"], cwd=ROOT_DIR, check=True)
+        print("  ✅ Frontend bundle built successfully!")
+        return True
+    except subprocess.CalledProcessError as e:
+        print(f"  ❌ Frontend build failed: {e}")
+        return False
+
+
 def run_dry_run(target_version: str, current_version: str) -> None:
     """Execute dry-run validation without modifying files or git."""
     print("\n--- 🚀 DRY RUN VALIDATION ---")
     print(f"Current version : {current_version}")
     print(f"Target version  : {target_version}")
     print(f"Manifest file   : {MANIFEST_PATH.relative_to(ROOT_DIR)} (exists: {MANIFEST_PATH.exists()})")
-    print(f"Card JS file    : {JS_PATH.relative_to(ROOT_DIR)} (exists: {JS_PATH.exists()})")
+    print(f"Package file    : {PACKAGE_JSON_PATH.relative_to(ROOT_DIR)} (exists: {PACKAGE_JSON_PATH.exists()})")
+    print(f"Frontend consts : {FRONTEND_CONSTANTS_PATH.relative_to(ROOT_DIR)} (exists: {FRONTEND_CONSTANTS_PATH.exists()})")
+    print(f"Card bundle JS  : {JS_PATH.relative_to(ROOT_DIR)} (exists: {JS_PATH.exists()})")
 
     # Check Git status
     git_status = subprocess.run(
@@ -100,19 +155,26 @@ def run_dry_run(target_version: str, current_version: str) -> None:
     else:
         print("\nWorking tree is clean.")
 
+    # Check Node / npm
+    npm_path = shutil.which("npm")
+    print(f"\nNode.js / npm   : {'Found at ' + npm_path if npm_path else 'Not found'}")
+
     # Check GitHub CLI
     env = os.environ.copy()
     env["PATH"] = f"/opt/homebrew/bin:/usr/local/bin:{env.get('PATH', '')}"
     gh_path = shutil.which("gh", path=env["PATH"])
-    print(f"\nGitHub CLI (gh) : {'Found at ' + gh_path if gh_path else 'Not found (manual release needed)'}")
+    print(f"GitHub CLI (gh) : {'Found at ' + gh_path if gh_path else 'Not found (manual release needed)'}")
 
     print("\nActions that would be taken in real run:")
-    print(f"  1. Update {MANIFEST_PATH.name} version -> {target_version}")
-    print(f"  2. Update {JS_PATH.name} CARD_VERSION -> {target_version}")
-    print(f"  3. git add . && git commit -m 'chore: release v{target_version}'")
-    print(f"  4. git push origin main")
-    print(f"  5. git tag v{target_version} && git push origin v{target_version}")
-    print(f"  6. gh release create v{target_version} --generate-notes")
+    print(f"  1. Run Python & Frontend test suites")
+    print(f"  2. Update {MANIFEST_PATH.name} version -> {target_version}")
+    print(f"  3. Update {PACKAGE_JSON_PATH.name} version -> {target_version}")
+    print(f"  4. Update {FRONTEND_CONSTANTS_PATH.name} CARD_VERSION -> {target_version}")
+    print(f"  5. Build frontend bundle (npm run build) -> {JS_PATH.name}")
+    print(f"  6. git add . && git commit -m 'chore: release v{target_version}'")
+    print(f"  7. git push origin main")
+    print(f"  8. git tag v{target_version} && git push origin v{target_version}")
+    print(f"  9. gh release create v{target_version} --generate-notes")
     print("\n✨ DRY RUN SUCCESSFUL: All checks and validations passed!")
 
 
@@ -120,6 +182,7 @@ def main():
     parser = argparse.ArgumentParser(description="Release automation for Adaptive Growth Light")
     parser.add_argument("version", nargs="?", default=None, help="Target version (e.g. 1.0.1)")
     parser.add_argument("--dry-run", action="store_true", help="Preview release actions without modifying anything")
+    parser.add_argument("--skip-tests", action="store_true", help="Skip running tests before release")
     args = parser.parse_args()
 
     if not check_for_credentials():
@@ -144,6 +207,12 @@ def main():
         run_dry_run(version, current_version)
         return
 
+    # Run tests before release unless skipped
+    if not args.skip_tests:
+        if not run_tests():
+            print("\n❌ Release aborted due to test failures.")
+            sys.exit(1)
+
     print(f"Bumping version from {current_version} to {version}...")
 
     # 1. Update manifest.json
@@ -151,8 +220,37 @@ def main():
     with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
         f.write("\n")
+    print(f"Updated {MANIFEST_PATH.name} to version {version}")
 
-    # 2. Update frontend card JS if present
+    # 2. Update package.json
+    if PACKAGE_JSON_PATH.exists():
+        with open(PACKAGE_JSON_PATH, "r", encoding="utf-8") as f:
+            pkg = json.load(f)
+        pkg["version"] = version
+        with open(PACKAGE_JSON_PATH, "w", encoding="utf-8") as f:
+            json.dump(pkg, f, indent=2)
+            f.write("\n")
+        print(f"Updated {PACKAGE_JSON_PATH.name} to version {version}")
+
+    # 3. Update frontend constants (frontend/src/constants.js)
+    if FRONTEND_CONSTANTS_PATH.exists():
+        with open(FRONTEND_CONSTANTS_PATH, "r", encoding="utf-8") as f:
+            const_content = f.read()
+        const_content = re.sub(
+            r'export const CARD_VERSION = ".*?";',
+            f'export const CARD_VERSION = "{version}";',
+            const_content,
+        )
+        with open(FRONTEND_CONSTANTS_PATH, "w", encoding="utf-8") as f:
+            f.write(const_content)
+        print(f"Updated {FRONTEND_CONSTANTS_PATH.name} to version {version}")
+
+    # 4. Build bundle
+    if not build_frontend_bundle():
+        print("\n❌ Release aborted due to frontend bundle build failure.")
+        sys.exit(1)
+
+    # 5. Fallback update of card JS if present
     if JS_PATH.exists():
         with open(JS_PATH, "r", encoding="utf-8") as f:
             js_content = f.read()
@@ -165,9 +263,8 @@ def main():
 
         with open(JS_PATH, "w", encoding="utf-8") as f:
             f.write(js_content)
-        print(f"Updated {JS_PATH.name} to version {version}")
 
-    print("Files updated successfully. Proceeding with Git commit and push...")
+    print("Files updated and bundle built successfully. Proceeding with Git commit and push...")
 
     # 3. Git commit and push
     try:

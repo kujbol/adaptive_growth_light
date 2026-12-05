@@ -415,3 +415,53 @@ async def test_config_flow_mode_switch_from_morning_to_both_shows_split_slider(
     )
     assert res_create["type"] is FlowResultType.CREATE_ENTRY
     assert res_create["data"][CONF_MORNING_SPLIT] == 35.0
+
+
+async def test_reconfigure_flow_swap_target_entity(hass: HomeAssistant) -> None:
+    """Test reconfiguring target switch (e.g. Wi-Fi Tuya -> Zigbee) while preserving schedule."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Doświetlenie roślin łazienka",
+        data={
+            CONF_NAME: "Doświetlenie roślin łazienka",
+            CONF_TARGET_ENTITY: "switch.tuya_wifi_plug",
+            CONF_TARGET_PHOTOPERIOD: 15.0,
+            CONF_LIGHTING_MODE: MODE_BOTH,
+            CONF_MORNING_SPLIT: 40.0,
+            CONF_DAYLIGHT_OVERLAP: 1.5,
+            CONF_EARLIEST_START: "06:30:00",
+            CONF_LATEST_END: "22:00:00",
+        },
+        options={
+            CONF_TARGET_ENTITY: "switch.tuya_wifi_plug",
+            CONF_NAME: "Doświetlenie roślin łazienka",
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": "reconfigure", "entry_id": entry.entry_id},
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    result2 = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_TARGET_ENTITY: "switch.zigbee_bathroom_plug",
+            CONF_NAME: "Doświetlenie roślin łazienka",
+        },
+    )
+    assert result2["type"] is FlowResultType.ABORT
+    assert result2["reason"] == "reconfigure_successful"
+
+    # Target switch updated cleanly in both data and options; schedule settings preserved
+    assert entry.data[CONF_TARGET_ENTITY] == "switch.zigbee_bathroom_plug"
+    assert entry.options[CONF_TARGET_ENTITY] == "switch.zigbee_bathroom_plug"
+    assert entry.data[CONF_TARGET_PHOTOPERIOD] == 15.0
+    assert entry.data[CONF_LIGHTING_MODE] == MODE_BOTH
+    assert entry.data[CONF_MORNING_SPLIT] == 40.0
+    assert entry.data[CONF_DAYLIGHT_OVERLAP] == 1.5
+    assert entry.data[CONF_EARLIEST_START] == "06:30:00"
+    assert entry.data[CONF_LATEST_END] == "22:00:00"

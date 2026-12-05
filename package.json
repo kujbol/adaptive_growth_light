@@ -1,0 +1,14 @@
+{
+  "name": "adaptive-growth-light-card",
+  "version": "1.1.8",
+  "description": "Lovelace companion card for Home Assistant Adaptive Growth Light integration",
+  "type": "module",
+  "scripts": {
+    "test": "node --test frontend/tests/*.test.js",
+    "build": "esbuild frontend/src/index.js --bundle --format=esm --target=es2022 --outfile=custom_components/adaptive_growth_light/frontend/adaptive-growth-light-card.js",
+    "build:min": "esbuild frontend/src/index.js --bundle --format=esm --target=es2022 --minify --outfile=custom_components/adaptive_growth_light/frontend/adaptive-growth-light-card.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -329,6 +329,75 @@ class AdaptiveGrowthLightConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=get_config_schema(self._config_data, include_split=True),
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Handle reconfiguration of an existing entry (e.g. swapping target switch/light)."""
+        reconfigure_entry = (
+            self._get_reconfigure_entry()
+            if hasattr(self, "_get_reconfigure_entry")
+            else self.hass.config_entries.async_get_entry(self.context["entry_id"])
+        )
+        if reconfigure_entry is None:
+            return self.async_abort(reason="reconfigure_failed")
+
+        current_data = {**reconfigure_entry.data, **reconfigure_entry.options}
+
+        if user_input is not None:
+            target_entity = user_input[CONF_TARGET_ENTITY]
+            custom_name = (user_input.get(CONF_NAME) or "").strip()
+            if not custom_name:
+                custom_name = generate_default_name_from_entity(self.hass, target_entity)
+
+            updated_data = {
+                **current_data,
+                CONF_TARGET_ENTITY: target_entity,
+                CONF_NAME: custom_name,
+            }
+            updated_options = {**reconfigure_entry.options}
+            if CONF_TARGET_ENTITY in updated_options:
+                updated_options[CONF_TARGET_ENTITY] = target_entity
+            if CONF_NAME in updated_options:
+                updated_options[CONF_NAME] = custom_name
+
+            if hasattr(self, "async_update_reload_and_abort"):
+                return self.async_update_reload_and_abort(
+                    reconfigure_entry,
+                    title=custom_name,
+                    data=updated_data,
+                    options=updated_options,
+                    reason="reconfigure_successful",
+                )
+
+            self.hass.config_entries.async_update_entry(
+                reconfigure_entry,
+                title=custom_name,
+                data=updated_data,
+                options=updated_options,
+            )
+            await self.hass.config_entries.async_reload(reconfigure_entry.entry_id)
+            return self.async_abort(reason="reconfigure_successful")
+
+        reconfigure_schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_TARGET_ENTITY,
+                    default=current_data.get(CONF_TARGET_ENTITY, ""),
+                ): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain=["switch", "light"])
+                ),
+                vol.Optional(
+                    CONF_NAME,
+                    default=current_data.get(CONF_NAME, reconfigure_entry.title),
+                ): selector.TextSelector(),
+            }
+        )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=reconfigure_schema,
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(
@@ -458,8 +527,9 @@ class AdaptiveGrowthLightOptionsFlowHandler(config_entries.OptionsFlow):
             self.config_entry,
             title=name,
             data={**self.config_entry.data, **self._options_data},
+            options={},
         )
-        return self.async_create_entry(title="", data=self._options_data)
+        return self.async_create_entry(title="", data={})
 
     async def async_step_back(
         self, user_input: dict[str, Any] | None = None

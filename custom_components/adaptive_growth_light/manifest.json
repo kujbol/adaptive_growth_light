@@ -1,6 +1,11 @@
 {
   "domain": "adaptive_growth_light",
   "name": "Adaptive Growth Light",
+  "after_dependencies": [
+    "http",
+    "frontend",
+    "lovelace"
+  ],
   "codeowners": [
     "@kujbol"
   ],
@@ -12,5 +17,5 @@
   "requirements": [
     "astral>=2.2"
   ],
-  "version": "1.1.7"
+  "version": "1.1.8"
 }

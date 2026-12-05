@@ -1,21 +1,9 @@
-/**
- * Adaptive Growth Light Card for Home Assistant Lovelace
- * Author: @kujbol
- * Version: 1.1.7
- */
+// frontend/src/constants.js
+var CARD_VERSION = "1.1.8";
+var SPROUT_ICON = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93A8.001 8.001 0 014.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07A8.001 8.001 0 0111 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07A8.001 8.001 0 0119.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93A8.001 8.001 0 0113 19.93z";
 
-const CARD_VERSION = "1.1.7";
-
-console.info(
-  `%c ADAPTIVE-GROWTH-LIGHT-CARD %c v${CARD_VERSION} `,
-  "color: white; background: #059669; font-weight: 700; border-radius: 3px 0 0 3px;",
-  "color: #10b981; background: #1f2937; font-weight: 700; border-radius: 0 3px 3px 0;"
-);
-
-// ---------------------------------------------------------------------------
-// 1. STYLES
-// ---------------------------------------------------------------------------
-const CARD_STYLES = `
+// frontend/src/styles.js
+var CARD_STYLES = `
   :host {
     display: block;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -590,29 +578,30 @@ const CARD_STYLES = `
   }
 `;
 
-// ---------------------------------------------------------------------------
-// 2. HELPER FUNCTIONS
-// ---------------------------------------------------------------------------
+// frontend/src/utils.js
 function parseTimeStr(tStr) {
-  if (!tStr) return null;
-  const parts = tStr.split(":");
+  if (!tStr || typeof tStr !== "string") return null;
+  const parts = tStr.trim().split(":");
   if (parts.length < 2) return null;
-  return parseInt(parts[0], 10) + parseInt(parts[1], 10) / 60.0;
+  const hours = parseInt(parts[0], 10);
+  const minutes = parseInt(parts[1], 10);
+  if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 24 || minutes < 0 || minutes >= 60) {
+    return null;
+  }
+  return hours + minutes / 60;
 }
-
 function parseIsoHour(iso) {
   if (!iso) return null;
   const d = new Date(iso);
   if (isNaN(d.getTime())) return null;
-  return d.getHours() + d.getMinutes() / 60.0;
+  return d.getHours() + d.getMinutes() / 60;
 }
-
 function getStatusBadge(status, isEnabled) {
   if (!isEnabled) {
     return {
       label: "Disabled",
       class: "badge-disabled",
-      icon: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z",
+      icon: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
     };
   }
   switch (status) {
@@ -620,33 +609,31 @@ function getStatusBadge(status, isEnabled) {
       return {
         label: "Active: Morning Supplement",
         class: "badge-active-morn",
-        icon: "M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z",
+        icon: "M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"
       };
     case "supplementing_evening":
       return {
         label: "Active: Evening Supplement",
         class: "badge-active-eve",
-        icon: "M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z",
+        icon: "M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"
       };
     case "daylight_active":
       return {
         label: "Daylight Active",
         class: "badge-daylight",
-        icon: "M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z",
+        icon: "M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"
       };
     case "night_idle":
     default:
       return {
         label: "Idle (Night)",
         class: "badge-idle",
-        icon: "M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93A8.001 8.001 0 014.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07A8.001 8.001 0 0111 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07A8.001 8.001 0 0119.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93A8.001 8.001 0 0113 19.93z",
+        icon: "M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93A8.001 8.001 0 014.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07A8.001 8.001 0 0111 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07A8.001 8.001 0 0119.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93A8.001 8.001 0 0113 19.93z"
       };
   }
 }
 
-// ---------------------------------------------------------------------------
-// 3. SVG RENDERERS (Timeline & Seasonal Matrix)
-// ---------------------------------------------------------------------------
+// frontend/src/timeline.js
 function renderDayTimeline(options) {
   const {
     sunriseStr,
@@ -655,34 +642,25 @@ function renderDayTimeline(options) {
     mornEndStr,
     eveStartStr,
     eveEndStr,
-    lightingMode = "both",
     earliestCutoffStr,
     latestCutoffStr,
-    earliestEff = "--:--",
+    earliestEff = "--:--"
   } = options;
-
   const sunriseH = parseIsoHour(sunriseStr) ?? 6.2;
   const sunsetH = parseIsoHour(sunsetStr) ?? 18.8;
-
   const mornStartH = parseTimeStr(mornStartStr);
   const mornEndH = parseTimeStr(mornEndStr);
-
   const eveStartH = parseTimeStr(eveStartStr);
   const eveEndH = parseTimeStr(eveEndStr);
-
   const earliestCutoffH = parseTimeStr(earliestCutoffStr);
   const latestCutoffH = parseTimeStr(latestCutoffStr);
-
-  const now = new Date();
-  const nowH = now.getHours() + now.getMinutes() / 60.0;
-
+  const now = /* @__PURE__ */ new Date();
+  const nowH = now.getHours() + now.getMinutes() / 60;
   const width = 460;
   const height = 48;
   const barY = 16;
   const barH = 14;
-  const scaleX = (h) => Math.max(0, Math.min(width, (h / 24.0) * width));
-
-  // Time markers
+  const scaleX = (h) => Math.max(0, Math.min(width, h / 24 * width));
   let markersSvg = "";
   [0, 3, 6, 9, 12, 15, 18, 21, 24].forEach((h) => {
     const x = scaleX(h);
@@ -691,41 +669,27 @@ function renderDayTimeline(options) {
       <text x="${x}" y="10" font-size="8" fill="#9ca3af" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${String(h).padStart(2, "0")}:00</text>
     `;
   });
-
   let rectsSvg = "";
-  // 1. Dark night background (24h)
   rectsSvg += `<rect x="0" y="${barY}" width="${width}" height="${barH}" rx="4" fill="rgba(255,255,255,0.06)" />`;
-
-  // 2. Suppressed morning cut-off zone (red overlay)
   if (earliestCutoffH && earliestCutoffH > 0) {
     const cutX = scaleX(earliestCutoffH);
     rectsSvg += `<rect x="0" y="${barY}" width="${cutX}" height="${barH}" rx="4" fill="rgba(239, 68, 68, 0.18)" stroke="rgba(239, 68, 68, 0.35)" stroke-dasharray="2,2" stroke-width="1" />`;
   }
-
-  // 3. Suppressed evening cut-off zone (red overlay)
   if (latestCutoffH && latestCutoffH < 24) {
     const cutX = scaleX(latestCutoffH);
     rectsSvg += `<rect x="${cutX}" y="${barY}" width="${width - cutX}" height="${barH}" rx="4" fill="rgba(239, 68, 68, 0.18)" stroke="rgba(239, 68, 68, 0.35)" stroke-dasharray="2,2" stroke-width="1" />`;
   }
-
-  // 4. Pure Natural Daylight Bar (Amber)
   const sunStartX = scaleX(sunriseH);
   const sunEndX = scaleX(sunsetH);
   rectsSvg += `<rect x="${sunStartX}" y="${barY}" width="${Math.max(2, sunEndX - sunStartX)}" height="${barH}" fill="#f59e0b" rx="2" opacity="0.95" />`;
-
-  // 5. Morning Session (Green pre-sunrise + Striped overlap)
   if (mornStartH !== null && mornEndH !== null && mornEndH > mornStartH) {
     const sX = scaleX(mornStartH);
     const sunX = scaleX(sunriseH);
     const eX = scaleX(mornEndH);
-
-    // Dark pre-sunrise portion (Emerald Green)
     if (mornStartH < sunriseH) {
       const darkEndX = Math.min(eX, sunX);
       rectsSvg += `<rect x="${sX}" y="${barY}" width="${Math.max(2, darkEndX - sX)}" height="${barH}" fill="#10b981" rx="2" opacity="0.95" />`;
     }
-
-    // Daylight Overlap portion (Striped Amber + Emerald)
     if (mornEndH > sunriseH) {
       const overlapStartX = Math.max(sX, sunX);
       const overlapEndX = eX;
@@ -734,15 +698,11 @@ function renderDayTimeline(options) {
       }
     }
   }
-
-  // 6. Evening Session (Striped overlap + Green post-sunset)
   if (eveStartH !== null && eveEndH !== null && eveEndH > eveStartH) {
     const sX = scaleX(eveStartH);
     const setX = scaleX(sunsetH);
     const maxLimit = latestCutoffH && latestCutoffH < eveEndH ? latestCutoffH : eveEndH;
     const eX = scaleX(maxLimit);
-
-    // Daylight Overlap portion (Striped Amber + Emerald)
     if (eveStartH < sunsetH) {
       const overlapStartX = sX;
       const overlapEndX = Math.min(eX, setX);
@@ -750,8 +710,6 @@ function renderDayTimeline(options) {
         rectsSvg += `<rect x="${overlapStartX}" y="${barY}" width="${Math.max(2, overlapEndX - overlapStartX)}" height="${barH}" fill="url(#overlap-hatch)" rx="2" opacity="0.95" />`;
       }
     }
-
-    // Dark post-sunset portion (Emerald Green)
     if (maxLimit > sunsetH) {
       const darkStartX = Math.max(sX, setX);
       if (eX > darkStartX) {
@@ -759,21 +717,13 @@ function renderDayTimeline(options) {
       }
     }
   }
-
-  // 7. Realtime "Now" Pointer (Cyan Needle)
   const nowX = scaleX(nowH);
   const nowSvg = `
     <line x1="${nowX}" y1="${barY - 3}" x2="${nowX}" y2="${barY + barH + 3}" stroke="#38bdf8" stroke-width="2" />
     <polygon points="${nowX - 3},${barY - 4} ${nowX + 3},${barY - 4} ${nowX},${barY}" fill="#38bdf8" />
   `;
-
-  const sunriseLabel = sunriseStr
-    ? new Date(sunriseStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : "06:12";
-  const sunsetLabel = sunsetStr
-    ? new Date(sunsetStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : "18:48";
-
+  const sunriseLabel = sunriseStr ? new Date(sunriseStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "06:12";
+  const sunsetLabel = sunsetStr ? new Date(sunsetStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "18:48";
   return `
     <div class="day-timeline-card">
       <div class="timeline-title-row">
@@ -801,31 +751,27 @@ function renderDayTimeline(options) {
   `;
 }
 
+// frontend/src/seasonal-chart.js
 function renderSeasonalChart(seasonalMonths, currentTarget) {
   if (!seasonalMonths || !seasonalMonths.length) {
     return `<div style="text-align: center; color: #9ca3af; font-size: 11px; padding: 12px;">No seasonal profile data available</div>`;
   }
-
-  const currentMonthIdx = new Date().getMonth() + 1;
-  const maxHourScale = 20.0;
+  const currentMonthIdx = (/* @__PURE__ */ new Date()).getMonth() + 1;
+  const maxHourScale = 20;
   const chartHeight = 120;
   const chartWidth = 340;
   const barWidth = 18;
   const gap = (chartWidth - barWidth * 12) / 13;
-
   let barsSvg = "";
   seasonalMonths.forEach((m, idx) => {
     const x = gap + idx * (barWidth + gap);
     const natH = Math.min(maxHourScale, m.natural_hours || 0);
     const suppH = Math.min(maxHourScale - natH, m.supplementary_hours || 0);
-
-    const natPixelH = (natH / maxHourScale) * (chartHeight - 20);
-    const suppPixelH = (suppH / maxHourScale) * (chartHeight - 20);
-
+    const natPixelH = natH / maxHourScale * (chartHeight - 20);
+    const suppPixelH = suppH / maxHourScale * (chartHeight - 20);
     const natY = chartHeight - 20 - natPixelH;
     const suppY = natY - suppPixelH;
     const isCurrent = m.month === currentMonthIdx;
-
     barsSvg += `
       <rect x="${x}" y="${natY}" width="${barWidth}" height="${natPixelH}" fill="url(#sun-grad)" rx="2" opacity="${isCurrent ? "1.0" : "0.8"}" />
       ${suppPixelH > 0 ? `<rect x="${x}" y="${suppY}" width="${barWidth}" height="${suppPixelH}" fill="url(#plant-grad)" rx="2" opacity="${isCurrent ? "1.0" : "0.85"}" />` : ""}
@@ -835,9 +781,7 @@ function renderSeasonalChart(seasonalMonths, currentTarget) {
       </text>
     `;
   });
-
-  const targetY = chartHeight - 20 - (currentTarget / maxHourScale) * (chartHeight - 20);
-
+  const targetY = chartHeight - 20 - currentTarget / maxHourScale * (chartHeight - 20);
   return `
     <div class="seasonal-chart-card">
       <div class="seasonal-header">
@@ -858,9 +802,9 @@ function renderSeasonalChart(seasonalMonths, currentTarget) {
             <stop offset="100%" stop-color="#059669" />
           </linearGradient>
         </defs>
-        <line x1="0" y1="${chartHeight - 20 - (8 / maxHourScale) * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - (8 / maxHourScale) * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
-        <line x1="0" y1="${chartHeight - 20 - (12 / maxHourScale) * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - (12 / maxHourScale) * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
-        <line x1="0" y1="${chartHeight - 20 - (16 / maxHourScale) * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - (16 / maxHourScale) * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
+        <line x1="0" y1="${chartHeight - 20 - 8 / maxHourScale * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - 8 / maxHourScale * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
+        <line x1="0" y1="${chartHeight - 20 - 12 / maxHourScale * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - 12 / maxHourScale * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
+        <line x1="0" y1="${chartHeight - 20 - 16 / maxHourScale * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - 16 / maxHourScale * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
         ${barsSvg}
         <line x1="0" y1="${targetY}" x2="${chartWidth}" y2="${targetY}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.8" />
         <text x="${chartWidth - 2}" y="${targetY - 3}" text-anchor="end" font-size="8" fill="#38bdf8" font-weight="600">Target ${currentTarget}h</text>
@@ -869,21 +813,17 @@ function renderSeasonalChart(seasonalMonths, currentTarget) {
   `;
 }
 
-// ---------------------------------------------------------------------------
-// 4. UNIFIED DETAILS PANEL (Used by both Modal Dialog and Expanded Card)
-// ---------------------------------------------------------------------------
+// frontend/src/details-panel.js
 function renderDetailsPanel(d) {
-  const sproutIcon = `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93A8.001 8.001 0 014.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07A8.001 8.001 0 0111 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07A8.001 8.001 0 0119.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93A8.001 8.001 0 0113 19.93z`;
-
   return `
     <div class="details-header" style="${d.isModal ? "padding-right: 36px;" : ""}">
       <div class="header-title-area">
         <div class="plant-icon-wrap ${d.isEnabled ? "active" : ""}">
-          <svg viewBox="0 0 24 24"><path d="${sproutIcon}"/></svg>
+          <svg viewBox="0 0 24 24"><path d="${SPROUT_ICON}"/></svg>
         </div>
         <div>
           <div class="card-title">${d.friendlyName}</div>
-          <div class="card-subtitle">${d.lightingMode.toUpperCase()} ROUTINE</div>
+          <div class="card-subtitle">${String(d.lightingMode || "both").toUpperCase()} ROUTINE</div>
         </div>
       </div>
       <label class="toggle-switch" id="master-toggle-wrap">
@@ -898,23 +838,23 @@ function renderDetailsPanel(d) {
         <span>${d.badge.label}</span>
       </div>
       <div class="next-session-text">
-        <span>⏰</span>
+        <span>\u23F0</span>
         <span>${d.nextSessionText}</span>
       </div>
     </div>
 
     ${renderDayTimeline({
-      sunriseStr: d.sunriseStr,
-      sunsetStr: d.sunsetStr,
-      mornStartStr: d.mornStartStr,
-      mornEndStr: d.mornEndStr,
-      eveStartStr: d.eveStartStr,
-      eveEndStr: d.eveEndStr,
-      lightingMode: d.lightingMode,
-      earliestCutoffStr: d.earliestStartVal,
-      latestCutoffStr: d.latestEndVal,
-      earliestEff: d.earliestEff,
-    })}
+    sunriseStr: d.sunriseStr,
+    sunsetStr: d.sunsetStr,
+    mornStartStr: d.mornStartStr,
+    mornEndStr: d.mornEndStr,
+    eveStartStr: d.eveStartStr,
+    eveEndStr: d.eveEndStr,
+    lightingMode: d.lightingMode,
+    earliestCutoffStr: d.earliestStartVal,
+    latestCutoffStr: d.latestEndVal,
+    earliestEff: d.earliestEff
+  })}
 
     <div class="metrics-grid">
       <div class="metric-card highlight">
@@ -943,7 +883,7 @@ function renderDetailsPanel(d) {
       <div class="control-group">
         <div class="control-label-row">
           <span>Lighting Routine</span>
-          <span class="control-value">${d.lightingMode.toUpperCase()}</span>
+          <span class="control-value">${String(d.lightingMode || "both").toUpperCase()}</span>
         </div>
         <div class="mode-btn-group">
           <button class="mode-btn ${d.lightingMode === "morning" ? "active" : ""}" data-mode="morning">Morning</button>
@@ -973,7 +913,7 @@ function renderDetailsPanel(d) {
       <div class="control-group">
         <div class="control-label-row">
           <span>Sleep Protection Cut-Offs</span>
-          <span class="control-value">${(d.earliestStartVal || d.latestEndVal) ? `${d.earliestStartVal || "No limit"} - ${d.latestEndVal || "No limit"}` : "None"}</span>
+          <span class="control-value">${d.earliestStartVal || d.latestEndVal ? `${d.earliestStartVal || "No limit"} - ${d.latestEndVal || "No limit"}` : "None"}</span>
         </div>
         <div class="cutoff-row">
           <div class="cutoff-group">
@@ -999,16 +939,15 @@ function renderDetailsPanel(d) {
   `;
 }
 
-// ---------------------------------------------------------------------------
-// 5. MAIN CARD COMPONENT
-// ---------------------------------------------------------------------------
-class AdaptiveGrowthLightCard extends HTMLElement {
+// frontend/src/card.js
+var AdaptiveGrowthLightCard = class extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this._modalOpen = false;
+    this._optimisticMode = null;
+    this._optimisticModeTimer = null;
   }
-
   connectedCallback() {
     this._onKeyDown = (e) => {
       if (e.key === "Escape" && this._modalOpen) {
@@ -1017,45 +956,57 @@ class AdaptiveGrowthLightCard extends HTMLElement {
     };
     window.addEventListener("keydown", this._onKeyDown);
   }
-
   disconnectedCallback() {
     if (this._onKeyDown) {
       window.removeEventListener("keydown", this._onKeyDown);
     }
+    if (this._optimisticModeTimer) {
+      clearTimeout(this._optimisticModeTimer);
+      this._optimisticModeTimer = null;
+    }
   }
-
   setConfig(config) {
-    if (!config.entity && !config.automation_switch) {
+    if (!config || !config.entity && !config.automation_switch) {
       throw new Error("Please define an 'entity' (automation switch) in card configuration.");
     }
     this._config = {
-      entity: config.entity || config.automation_switch,
-      layout: config.layout || "compact",
       ...config,
+      entity: config.entity || config.automation_switch,
+      layout: config.layout || "compact"
     };
+    if (this._hass) {
+      this.render();
+    }
   }
-
   set hass(hass) {
     this._hass = hass;
+    if (this._optimisticMode && this._hass?.states && this._config?.entity) {
+      const { lightingModeSelect } = this._findCompanionEntities();
+      if (lightingModeSelect?.state === this._optimisticMode) {
+        this._optimisticMode = null;
+        if (this._optimisticModeTimer) {
+          clearTimeout(this._optimisticModeTimer);
+          this._optimisticModeTimer = null;
+        }
+      }
+    }
     this.render();
   }
-
   _openModal() {
     this._modalOpen = true;
     this.render();
   }
-
   _closeModal() {
     this._modalOpen = false;
     this.render();
   }
-
   _findCompanionEntities() {
-    if (!this._hass) return {};
+    if (!this._hass || !this._hass.states || !this._config?.entity) return {};
     const baseEntityId = this._config.entity;
-    const baseName = baseEntityId ? baseEntityId.split(".")[1] : "";
-
+    const rawName = baseEntityId.includes(".") ? baseEntityId.split(".")[1] : baseEntityId;
+    const baseName = rawName.replace(/_(automation_switch|automation)$/, "");
     const resolveEntity = (domain, patterns) => {
+      if (!baseName) return null;
       const patternList = Array.isArray(patterns) ? patterns : [patterns];
       for (const p of patternList) {
         const direct = `${domain}.${baseName}_${p}`;
@@ -1070,12 +1021,7 @@ class AdaptiveGrowthLightCard extends HTMLElement {
       }
       return null;
     };
-
-    const automationSwitch =
-      baseEntityId && baseEntityId.startsWith("switch.")
-        ? this._hass.states[baseEntityId]
-        : resolveEntity("switch", ["automation", "automation_switch"]) || this._hass.states[baseEntityId];
-
+    const automationSwitch = baseEntityId && baseEntityId.startsWith("switch.") ? this._hass.states[baseEntityId] : resolveEntity("switch", ["automation", "automation_switch"]) || this._hass.states[baseEntityId];
     return {
       automationSwitch,
       statusSensor: resolveEntity("sensor", ["status"]),
@@ -1089,62 +1035,56 @@ class AdaptiveGrowthLightCard extends HTMLElement {
       daylightOverlapNumber: resolveEntity("number", ["daylight_overlap"]),
       earliestStartEntity: resolveEntity("time", ["earliest_morning_start", "earliest_start"]),
       latestEndEntity: resolveEntity("time", ["latest_evening_end", "latest_end"]),
-      lightingModeSelect: resolveEntity("select", ["lighting_mode"]),
+      lightingModeSelect: resolveEntity("select", ["lighting_mode"])
     };
   }
-
   _toggleAutomation(e) {
     if (e) e.stopPropagation();
     const { automationSwitch } = this._findCompanionEntities();
     if (!automationSwitch) return;
     this._hass.callService("switch", "toggle", {
-      entity_id: automationSwitch.entity_id,
+      entity_id: automationSwitch.entity_id
     });
   }
-
   _toggleTargetLight(e) {
     if (e) e.stopPropagation();
     const { automationSwitch } = this._findCompanionEntities();
     const targetEntityId = automationSwitch?.attributes?.target_entity;
     if (!targetEntityId || !this._hass.states[targetEntityId]) return;
     this._hass.callService("homeassistant", "toggle", {
-      entity_id: targetEntityId,
+      entity_id: targetEntityId
     });
   }
-
   _setPhotoperiod(e) {
     const val = parseFloat(e.target.value);
     const { targetPhotoperiodNumber } = this._findCompanionEntities();
     if (targetPhotoperiodNumber) {
       this._hass.callService("number", "set_value", {
         entity_id: targetPhotoperiodNumber.entity_id,
-        value: val,
+        value: val
       });
     }
   }
-
   _setMorningSplit(e) {
     const val = parseFloat(e.target.value);
     const { morningSplitNumber } = this._findCompanionEntities();
     if (morningSplitNumber) {
       this._hass.callService("number", "set_value", {
         entity_id: morningSplitNumber.entity_id,
-        value: val,
+        value: val
       });
     }
   }
-
   _setOverlap(e) {
     const val = parseFloat(e.target.value);
     const { daylightOverlapNumber } = this._findCompanionEntities();
     if (daylightOverlapNumber) {
       this._hass.callService("number", "set_value", {
         entity_id: daylightOverlapNumber.entity_id,
-        value: val,
+        value: val
       });
     }
   }
-
   _setEarliestStart(e) {
     const val = e.target.value;
     if (!val) return;
@@ -1153,11 +1093,10 @@ class AdaptiveGrowthLightCard extends HTMLElement {
       const timeStr = val.length === 5 ? `${val}:00` : val;
       this._hass.callService("time", "set_value", {
         entity_id: earliestStartEntity.entity_id,
-        time: timeStr,
+        time: timeStr
       });
     }
   }
-
   _setLatestEnd(e) {
     const val = e.target.value;
     if (!val) return;
@@ -1166,26 +1105,42 @@ class AdaptiveGrowthLightCard extends HTMLElement {
       const timeStr = val.length === 5 ? `${val}:00` : val;
       this._hass.callService("time", "set_value", {
         entity_id: latestEndEntity.entity_id,
-        time: timeStr,
+        time: timeStr
       });
     }
   }
-
   _setMode(mode) {
     const { lightingModeSelect } = this._findCompanionEntities();
     if (lightingModeSelect) {
-      lightingModeSelect.state = mode;
+      this._optimisticMode = mode;
+      if (this._optimisticModeTimer) clearTimeout(this._optimisticModeTimer);
+      this._optimisticModeTimer = setTimeout(() => {
+        this._optimisticMode = null;
+        this._optimisticModeTimer = null;
+        this.render();
+      }, 5e3);
       this.render();
       this._hass.callService("select", "select_option", {
         entity_id: lightingModeSelect.entity_id,
-        option: mode,
+        option: mode
       });
     }
   }
-
   render() {
-    if (!this._hass || !this._config) return;
-
+    if (!this._hass || !this._hass.states || !this._config) return;
+    try {
+      this._renderContent();
+    } catch (err) {
+      console.error("[adaptive-growth-light-card] Render error:", err);
+      this.shadowRoot.innerHTML = `
+        <ha-card style="padding: 16px;">
+          <div style="font-weight: 600; margin-bottom: 4px;">Adaptive Growth Light</div>
+          <div style="font-size: 12px; opacity: 0.75;">Waiting for entity state (${this._config?.entity || "unknown"})\u2026</div>
+        </ha-card>
+      `;
+    }
+  }
+  _renderContent() {
     const comps = this._findCompanionEntities();
     const {
       automationSwitch,
@@ -1200,56 +1155,32 @@ class AdaptiveGrowthLightCard extends HTMLElement {
       daylightOverlapNumber,
       earliestStartEntity,
       latestEndEntity,
-      lightingModeSelect,
+      lightingModeSelect
     } = comps;
-
     const isEnabled = automationSwitch ? automationSwitch.state === "on" : true;
     const currentStatus = automationSwitch?.attributes?.status || (statusSensor ? statusSensor.state : "idle");
     const nextSessionText = automationSwitch?.attributes?.next_session_str || (nextSessionSensor ? nextSessionSensor.state : "Scheduled dynamically");
-
-    const suppHours =
-      automationSwitch?.attributes?.supplementary_hours !== undefined
-        ? automationSwitch.attributes.supplementary_hours
-        : suppHoursSensor ? parseFloat(suppHoursSensor.state) || 0 : 0;
-
-    const daylightHours =
-      automationSwitch?.attributes?.natural_daylight_hours !== undefined
-        ? automationSwitch.attributes.natural_daylight_hours
-        : naturalDaylightSensor ? parseFloat(naturalDaylightSensor.state) || 0 : 0;
-
-    const targetHours = targetPhotoperiodNumber
-      ? parseFloat(targetPhotoperiodNumber.state) || 14.0
-      : automationSwitch?.attributes?.target_photoperiod || 14.0;
-
-    const morningSplit = morningSplitNumber
-      ? parseFloat(morningSplitNumber.state) || 50.0
-      : automationSwitch?.attributes?.morning_split || 50.0;
-
-    const daylightOverlap = daylightOverlapNumber
-      ? parseFloat(daylightOverlapNumber.state) || 1.0
-      : automationSwitch?.attributes?.daylight_overlap || 1.0;
-
-    const lightingMode = lightingModeSelect
-      ? lightingModeSelect.state
-      : automationSwitch?.attributes?.lighting_mode || "both";
-
+    const suppHours = automationSwitch?.attributes?.supplementary_hours !== void 0 ? automationSwitch.attributes.supplementary_hours : suppHoursSensor ? parseFloat(suppHoursSensor.state) || 0 : 0;
+    const daylightHours = automationSwitch?.attributes?.natural_daylight_hours !== void 0 ? automationSwitch.attributes.natural_daylight_hours : naturalDaylightSensor ? parseFloat(naturalDaylightSensor.state) || 0 : 0;
+    const targetHours = targetPhotoperiodNumber ? parseFloat(targetPhotoperiodNumber.state) || 14 : automationSwitch?.attributes?.target_photoperiod || 14;
+    const morningSplit = morningSplitNumber ? parseFloat(morningSplitNumber.state) || 50 : automationSwitch?.attributes?.morning_split || 50;
+    const daylightOverlap = daylightOverlapNumber ? parseFloat(daylightOverlapNumber.state) || 1 : automationSwitch?.attributes?.daylight_overlap || 1;
+    const selectMode = lightingModeSelect && lightingModeSelect.state && lightingModeSelect.state !== "unknown" && lightingModeSelect.state !== "unavailable" ? lightingModeSelect.state : null;
+    const lightingMode = String(
+      this._optimisticMode || selectMode || automationSwitch?.attributes?.lighting_mode || "both"
+    );
     const hasEarliestStart = earliestStartEntity && earliestStartEntity.state && earliestStartEntity.state !== "unknown" && earliestStartEntity.state !== "unavailable";
     const earliestStartVal = hasEarliestStart ? earliestStartEntity.state.substring(0, 5) : "";
-
     const hasLatestEnd = latestEndEntity && latestEndEntity.state && latestEndEntity.state !== "unknown" && latestEndEntity.state !== "unavailable";
     const latestEndVal = hasLatestEnd ? latestEndEntity.state.substring(0, 5) : "";
-
     const earliestEff = automationSwitch?.attributes?.earliest_turn_on || earliestTurnOnSensor?.state || "--:--";
-    const seasonalMonths = automationSwitch?.attributes?.seasonal_months || seasonalProfileSensor?.attributes?.months || [];
+    const rawSeasonal = automationSwitch?.attributes?.seasonal_months || seasonalProfileSensor?.attributes?.months;
+    const seasonalMonths = Array.isArray(rawSeasonal) ? rawSeasonal : [];
     const targetEntityId = automationSwitch?.attributes?.target_entity || "";
     const targetState = targetEntityId && this._hass.states[targetEntityId] ? this._hass.states[targetEntityId].state : null;
-
     const friendlyName = this._config.name || automationSwitch?.attributes?.friendly_name?.replace(/ Automation$/, "") || "Adaptive Plant Light";
     const badge = getStatusBadge(currentStatus, isEnabled);
-
     const isExpandedLayout = this._config.layout === "expanded";
-
-    // Assemble unified data package for details panel
     const detailsData = {
       isModal: !isExpandedLayout,
       friendlyName,
@@ -1273,11 +1204,8 @@ class AdaptiveGrowthLightCard extends HTMLElement {
       eveEndStr: automationSwitch?.attributes?.today_evening_end || earliestTurnOnSensor?.attributes?.today_evening_end,
       seasonalMonths,
       targetEntityId,
-      targetState,
+      targetState
     };
-
-    const sproutIcon = `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93A8.001 8.001 0 014.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07A8.001 8.001 0 0111 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07A8.001 8.001 0 0119.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93A8.001 8.001 0 0113 19.93z`;
-
     this.shadowRoot.innerHTML = `
       <style>${CARD_STYLES}</style>
 
@@ -1291,7 +1219,7 @@ class AdaptiveGrowthLightCard extends HTMLElement {
         <ha-card class="compact-tile" id="card-tile">
           <div class="tile-left">
             <div class="tile-icon-wrap ${isEnabled ? "active" : ""}">
-              <svg viewBox="0 0 24 24"><path d="${sproutIcon}"/></svg>
+              <svg viewBox="0 0 24 24"><path d="${SPROUT_ICON}"/></svg>
             </div>
             <div class="tile-info">
               <div class="tile-title">${friendlyName}</div>
@@ -1300,11 +1228,11 @@ class AdaptiveGrowthLightCard extends HTMLElement {
                 <span class="tile-next">${nextSessionText}</span>
               </div>
               <div class="tile-stats-row">
-                <span class="stat-sun">☀️ ${daylightHours}h</span>
-                <span>•</span>
-                <span class="stat-supp">🌱 ${suppHours}h</span>
+                <span class="stat-sun">\u2600\uFE0F ${daylightHours}h</span>
+                <span>\u2022</span>
+                <span class="stat-supp">\u{1F331} ${suppHours}h</span>
                 <span>/</span>
-                <span class="stat-target">🎯 ${targetHours}h</span>
+                <span class="stat-target">\u{1F3AF} ${targetHours}h</span>
               </div>
             </div>
           </div>
@@ -1325,33 +1253,25 @@ class AdaptiveGrowthLightCard extends HTMLElement {
         ${this._modalOpen ? `
           <div class="modal-backdrop" id="modal-backdrop">
             <div class="modal-dialog" id="modal-dialog">
-              <button class="modal-close-btn" id="modal-close-btn" title="Close">✕</button>
+              <button class="modal-close-btn" id="modal-close-btn" title="Close">\u2715</button>
               ${renderDetailsPanel(detailsData)}
             </div>
           </div>
         ` : ""}
       `}
     `;
-
     this._bindEvents();
   }
-
   _bindEvents() {
     const root = this.shadowRoot;
-
-    // Tile click to open modal
     const tile = root.getElementById("card-tile");
     if (tile) {
       tile.addEventListener("click", () => this._openModal());
     }
-
-    // Modal close button
     const closeBtn = root.getElementById("modal-close-btn");
     if (closeBtn) {
       closeBtn.addEventListener("click", () => this._closeModal());
     }
-
-    // Modal backdrop click
     const backdrop = root.getElementById("modal-backdrop");
     if (backdrop) {
       backdrop.addEventListener("click", (e) => {
@@ -1360,45 +1280,34 @@ class AdaptiveGrowthLightCard extends HTMLElement {
         }
       });
     }
-
-    // Stop propagation on master toggle click so it doesn't open modal
     const toggleWrap = root.getElementById("master-toggle-wrap");
     if (toggleWrap) {
       toggleWrap.addEventListener("click", (e) => e.stopPropagation());
     }
-
-    // Toggle automation switch
     const toggle = root.getElementById("master-toggle");
     if (toggle) {
       toggle.addEventListener("change", (e) => this._toggleAutomation(e));
     }
-
-    // Controls
     const targetSlider = root.getElementById("target-slider");
     if (targetSlider) {
       targetSlider.addEventListener("change", (e) => this._setPhotoperiod(e));
     }
-
     const splitSlider = root.getElementById("split-slider");
     if (splitSlider) {
       splitSlider.addEventListener("change", (e) => this._setMorningSplit(e));
     }
-
     const overlapSlider = root.getElementById("overlap-slider");
     if (overlapSlider) {
       overlapSlider.addEventListener("change", (e) => this._setOverlap(e));
     }
-
     const earliestInput = root.getElementById("earliest-start-input");
     if (earliestInput) {
       earliestInput.addEventListener("change", (e) => this._setEarliestStart(e));
     }
-
     const latestInput = root.getElementById("latest-end-input");
     if (latestInput) {
       latestInput.addEventListener("change", (e) => this._setLatestEnd(e));
     }
-
     const modeBtns = root.querySelectorAll(".mode-btn");
     modeBtns.forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -1406,85 +1315,60 @@ class AdaptiveGrowthLightCard extends HTMLElement {
         if (mode) this._setMode(mode);
       });
     });
-
     const manualBtn = root.getElementById("manual-light-btn");
     if (manualBtn) {
       manualBtn.addEventListener("click", (e) => this._toggleTargetLight(e));
     }
   }
-
   getCardSize() {
-    return this._config.layout === "expanded" ? 6 : 1;
+    return this._config?.layout === "expanded" ? 6 : 1;
   }
-
   static getConfigElement() {
     return document.createElement("adaptive-growth-light-card-editor");
   }
-
   static getStubConfig(hass) {
     if (!hass || !hass.states) return { entity: "", layout: "compact" };
     const candidates = Object.keys(hass.states).filter((eid) => {
       if (!eid.startsWith("switch.")) return false;
       const s = hass.states[eid];
-      return (
-        eid.endsWith("_automation") ||
-        s?.attributes?.target_entity !== undefined ||
-        eid.includes("adaptive_light") ||
-        eid.includes("adaptive_growth_light")
-      );
+      return eid.endsWith("_automation") || s?.attributes?.target_entity !== void 0 || eid.includes("adaptive_light") || eid.includes("adaptive_growth_light");
     });
     return {
       entity: candidates.length > 0 ? candidates[0] : "",
-      layout: "compact",
+      layout: "compact"
     };
   }
-}
+};
 
-// ---------------------------------------------------------------------------
-// 6. CARD VISUAL EDITOR COMPONENT
-// ---------------------------------------------------------------------------
-class AdaptiveGrowthLightCardEditor extends HTMLElement {
+// frontend/src/editor.js
+var AdaptiveGrowthLightCardEditor = class extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
     this._config = {};
     this._initialized = false;
   }
-
   setConfig(config) {
     this._config = { layout: "compact", ...config };
     this._render();
   }
-
   set hass(hass) {
     this._hass = hass;
     this._render();
   }
-
   _getDiscoveredEntities() {
     if (!this._hass || !this._hass.states) return [];
-    return Object.keys(this._hass.states)
-      .filter((eid) => {
-        if (!eid.startsWith("switch.")) return false;
-        const s = this._hass.states[eid];
-        return (
-          eid.endsWith("_automation") ||
-          s?.attributes?.target_entity !== undefined ||
-          eid.includes("adaptive_light") ||
-          eid.includes("adaptive_growth_light")
-        );
-      })
-      .map((eid) => ({
-        entity_id: eid,
-        name:
-          this._hass.states[eid].attributes.friendly_name?.replace(/ Automation$/, "") ||
-          eid.split(".")[1],
-      }));
+    return Object.keys(this._hass.states).filter((eid) => {
+      if (!eid.startsWith("switch.")) return false;
+      const s = this._hass.states[eid];
+      return eid.endsWith("_automation") || s?.attributes?.target_entity !== void 0 || eid.includes("adaptive_light") || eid.includes("adaptive_growth_light");
+    }).map((eid) => ({
+      entity_id: eid,
+      name: this._hass.states[eid].attributes.friendly_name?.replace(/ Automation$/, "") || eid.split(".")[1]
+    }));
   }
-
   _render() {
     if (!this._hass || !this._config) return;
-
     if (!this._initialized) {
       this._initialized = true;
       const style = document.createElement("style");
@@ -1544,26 +1428,23 @@ class AdaptiveGrowthLightCardEditor extends HTMLElement {
         }
       `;
       this.shadowRoot.appendChild(style);
-
       this._chipsRoot = document.createElement("div");
       this.shadowRoot.appendChild(this._chipsRoot);
-
       this._form = document.createElement("ha-form");
       this._form.addEventListener("value-changed", (ev) => this._valueChanged(ev));
-      this._form.computeLabel = (schema) => {
-        if (schema.name === "entity") return "Adaptive Light Entity (Automation Switch)";
-        if (schema.name === "name") return "Card Title (Optional)";
-        if (schema.name === "layout") return "Display Mode";
-        return schema.name;
+      this._form.computeLabel = (schema2) => {
+        if (schema2.name === "entity") return "Adaptive Light Entity (Automation Switch)";
+        if (schema2.name === "name") return "Card Title (Optional)";
+        if (schema2.name === "layout") return "Display Mode";
+        return schema2.name;
       };
-      this._form.computeHelper = (schema) => {
-        if (schema.name === "entity") return "Select the Adaptive Growth Light entity to monitor and control.";
-        if (schema.name === "layout") return "Compact tile fits in 1-row dashboard grids and opens detailed modal on tap.";
+      this._form.computeHelper = (schema2) => {
+        if (schema2.name === "entity") return "Select the Adaptive Growth Light entity to monitor and control.";
+        if (schema2.name === "layout") return "Compact tile fits in 1-row dashboard grids and opens detailed modal on tap.";
         return "";
       };
       this.shadowRoot.appendChild(this._form);
     }
-
     const discovered = this._getDiscoveredEntities();
     if (discovered.length > 0) {
       this._chipsRoot.innerHTML = `
@@ -1575,19 +1456,16 @@ class AdaptiveGrowthLightCardEditor extends HTMLElement {
             Discovered Adaptive Lights
           </div>
           <div class="chips-list">
-            ${discovered
-              .map(
-                (d) => `
+            ${discovered.map(
+        (d) => `
               <button type="button" class="chip ${this._config.entity === d.entity_id ? "active" : ""}" data-entity="${d.entity_id}">
                 ${d.name}
               </button>
             `
-              )
-              .join("")}
+      ).join("")}
           </div>
         </div>
       `;
-
       this._chipsRoot.querySelectorAll(".chip").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.preventDefault();
@@ -1600,7 +1478,6 @@ class AdaptiveGrowthLightCardEditor extends HTMLElement {
     } else {
       this._chipsRoot.innerHTML = "";
     }
-
     const schema = [
       {
         name: "entity",
@@ -1609,14 +1486,14 @@ class AdaptiveGrowthLightCardEditor extends HTMLElement {
           entity: {
             filter: [
               { integration: "adaptive_growth_light", domain: "switch" },
-              { integration: "adaptive_growth_light" },
-            ],
-          },
-        },
+              { integration: "adaptive_growth_light" }
+            ]
+          }
+        }
       },
       {
         name: "name",
-        selector: { text: {} },
+        selector: { text: {} }
       },
       {
         name: "layout",
@@ -1624,18 +1501,16 @@ class AdaptiveGrowthLightCardEditor extends HTMLElement {
           select: {
             options: [
               { value: "compact", label: "Compact Tile (Opens Modal on Tap)" },
-              { value: "expanded", label: "Permanently Expanded (Full Details)" },
-            ],
-          },
-        },
-      },
+              { value: "expanded", label: "Permanently Expanded (Full Details)" }
+            ]
+          }
+        }
+      }
     ];
-
     this._form.hass = this._hass;
     this._form.data = this._config;
     this._form.schema = schema;
   }
-
   _valueChanged(ev) {
     if (!this._config || !this._hass) return;
     const newConfig = { ...this._config, ...ev.detail.value };
@@ -1645,22 +1520,36 @@ class AdaptiveGrowthLightCardEditor extends HTMLElement {
       new CustomEvent("config-changed", {
         detail: { config: newConfig },
         bubbles: true,
-        composed: true,
+        composed: true
       })
     );
   }
+};
+
+// frontend/src/index.js
+if (!customElements.get("adaptive-growth-light-card")) {
+  customElements.define("adaptive-growth-light-card", AdaptiveGrowthLightCard);
 }
-
-// Register components with customElements
-customElements.define("adaptive-growth-light-card", AdaptiveGrowthLightCard);
-customElements.define("adaptive-growth-light-card-editor", AdaptiveGrowthLightCardEditor);
-
-// Register card with Home Assistant Lovelace card picker
+if (!customElements.get("adaptive-growth-light-card-editor")) {
+  customElements.define("adaptive-growth-light-card-editor", AdaptiveGrowthLightCardEditor);
+}
 window.customCards = window.customCards || [];
-window.customCards.push({
-  type: "adaptive-growth-light-card",
-  name: "Adaptive Growth Light Card",
-  description: "Intelligent supplementary plant lighting controller with seasonal daylight visualization.",
-  preview: true,
-  documentationURL: "https://github.com/kujbol/adaptive_growth_light",
-});
+if (!window.customCards.some((c) => c.type === "adaptive-growth-light-card")) {
+  window.customCards.push({
+    type: "adaptive-growth-light-card",
+    name: "Adaptive Growth Light Card",
+    description: "Intelligent supplementary plant lighting controller with seasonal daylight visualization.",
+    preview: true,
+    documentationURL: "https://github.com/kujbol/adaptive_growth_light"
+  });
+}
+console.info(
+  `%c ADAPTIVE-GROWTH-LIGHT-CARD %c v${CARD_VERSION} `,
+  "color: white; background: #059669; font-weight: 700; border-radius: 3px 0 0 3px;",
+  "color: #10b981; background: #1f2937; font-weight: 700; border-radius: 0 3px 3px 0;"
+);
+export {
+  AdaptiveGrowthLightCard,
+  AdaptiveGrowthLightCardEditor,
+  CARD_VERSION
+};
