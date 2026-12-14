@@ -18,14 +18,14 @@ describe("Frontend Timeline - renderDayTimeline", () => {
     assert(html.includes("24h Schedule Timeline"));
     assert(html.includes("Earliest Turn-On: <strong>05:48</strong>"));
 
-    // Pre-sunrise grow light (Emerald Green: #10b981)
-    assert(html.includes('fill="#10b981"'));
+    // Pre-sunrise grow light (Brushed Copper: #b3765c)
+    assert(html.includes('fill="#b3765c"'));
 
     // Daylight overlap pattern (Striped: url(#overlap-hatch))
     assert(html.includes('fill="url(#overlap-hatch)"'));
 
-    // Natural sunlight (Amber: #f59e0b)
-    assert(html.includes('fill="#f59e0b"'));
+    // Natural sunlight (Pale Rose Bronze: #e8cec3)
+    assert(html.includes('fill="#e8cec3"'));
 
     // Since eveStartStr is null and mode is morning, no evening grow light bar should be rendered!
     // Verify that the sunset to midnight rect is NOT present
@@ -46,8 +46,8 @@ describe("Frontend Timeline - renderDayTimeline", () => {
     });
 
     // Contains sunlight and evening grow light
-    assert(html.includes('fill="#f59e0b"'));
-    assert(html.includes('fill="#10b981"'));
+    assert(html.includes('fill="#e8cec3"'));
+    assert(html.includes('fill="#b3765c"'));
     assert(html.includes('fill="url(#overlap-hatch)"'));
   });
 
@@ -62,8 +62,8 @@ describe("Frontend Timeline - renderDayTimeline", () => {
       lightingMode: "both",
     });
 
-    // Morning and evening cut-off zones (Red stroke with dasharray)
-    assert(html.includes('rgba(239, 68, 68, 0.18)'));
+    // Morning and evening cut-off zones (Monochrome bronze stroke with dasharray)
+    assert(html.includes('rgba(179, 118, 92, 0.22)'));
     assert(html.includes('stroke-dasharray="2,2"'));
   });
 });

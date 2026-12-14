@@ -50,38 +50,38 @@ export function renderDayTimeline(options) {
 
   let rectsSvg = "";
   // 1. Dark night background (24h)
-  rectsSvg += `<rect x="0" y="${barY}" width="${width}" height="${barH}" rx="4" fill="rgba(255,255,255,0.06)" />`;
+  rectsSvg += `<rect x="0" y="${barY}" width="${width}" height="${barH}" rx="4" fill="rgba(255,255,255,0.10)" />`;
 
-  // 2. Suppressed morning cut-off zone (red overlay)
+  // 2. Suppressed morning cut-off zone (monochrome bronze dashed overlay)
   if (earliestCutoffH && earliestCutoffH > 0) {
     const cutX = scaleX(earliestCutoffH);
-    rectsSvg += `<rect x="0" y="${barY}" width="${cutX}" height="${barH}" rx="4" fill="rgba(239, 68, 68, 0.18)" stroke="rgba(239, 68, 68, 0.35)" stroke-dasharray="2,2" stroke-width="1" />`;
+    rectsSvg += `<rect x="0" y="${barY}" width="${cutX}" height="${barH}" rx="4" fill="rgba(179, 118, 92, 0.22)" stroke="rgba(201, 143, 117, 0.45)" stroke-dasharray="2,2" stroke-width="1" />`;
   }
 
-  // 3. Suppressed evening cut-off zone (red overlay)
+  // 3. Suppressed evening cut-off zone (monochrome bronze dashed overlay)
   if (latestCutoffH && latestCutoffH < 24) {
     const cutX = scaleX(latestCutoffH);
-    rectsSvg += `<rect x="${cutX}" y="${barY}" width="${width - cutX}" height="${barH}" rx="4" fill="rgba(239, 68, 68, 0.18)" stroke="rgba(239, 68, 68, 0.35)" stroke-dasharray="2,2" stroke-width="1" />`;
+    rectsSvg += `<rect x="${cutX}" y="${barY}" width="${width - cutX}" height="${barH}" rx="4" fill="rgba(179, 118, 92, 0.22)" stroke="rgba(201, 143, 117, 0.45)" stroke-dasharray="2,2" stroke-width="1" />`;
   }
 
-  // 4. Pure Natural Daylight Bar (Amber)
+  // 4. Pure Natural Daylight Bar (Pale Rose Bronze)
   const sunStartX = scaleX(sunriseH);
   const sunEndX = scaleX(sunsetH);
-  rectsSvg += `<rect x="${sunStartX}" y="${barY}" width="${Math.max(2, sunEndX - sunStartX)}" height="${barH}" fill="#f59e0b" rx="2" opacity="0.95" />`;
+  rectsSvg += `<rect x="${sunStartX}" y="${barY}" width="${Math.max(2, sunEndX - sunStartX)}" height="${barH}" fill="#e8cec3" rx="2" opacity="0.95" />`;
 
-  // 5. Morning Session (Green pre-sunrise + Striped overlap)
+  // 5. Morning Session (Brushed Copper pre-sunrise + Striped overlap)
   if (mornStartH !== null && mornEndH !== null && mornEndH > mornStartH) {
     const sX = scaleX(mornStartH);
     const sunX = scaleX(sunriseH);
     const eX = scaleX(mornEndH);
 
-    // Dark pre-sunrise portion (Emerald Green)
+    // Dark pre-sunrise portion (Brushed Copper)
     if (mornStartH < sunriseH) {
       const darkEndX = Math.min(eX, sunX);
-      rectsSvg += `<rect x="${sX}" y="${barY}" width="${Math.max(2, darkEndX - sX)}" height="${barH}" fill="#10b981" rx="2" opacity="0.95" />`;
+      rectsSvg += `<rect x="${sX}" y="${barY}" width="${Math.max(2, darkEndX - sX)}" height="${barH}" fill="#b3765c" rx="2" opacity="0.95" />`;
     }
 
-    // Daylight Overlap portion (Striped Amber + Emerald)
+    // Daylight Overlap portion (Striped Pale Rose Bronze + Brushed Copper)
     if (mornEndH > sunriseH) {
       const overlapStartX = Math.max(sX, sunX);
       const overlapEndX = eX;
@@ -91,14 +91,14 @@ export function renderDayTimeline(options) {
     }
   }
 
-  // 6. Evening Session (Striped overlap + Green post-sunset)
+  // 6. Evening Session (Striped overlap + Brushed Copper post-sunset)
   if (eveStartH !== null && eveEndH !== null && eveEndH > eveStartH) {
     const sX = scaleX(eveStartH);
     const setX = scaleX(sunsetH);
     const maxLimit = latestCutoffH && latestCutoffH < eveEndH ? latestCutoffH : eveEndH;
     const eX = scaleX(maxLimit);
 
-    // Daylight Overlap portion (Striped Amber + Emerald)
+    // Daylight Overlap portion (Striped Pale Rose Bronze + Brushed Copper)
     if (eveStartH < sunsetH) {
       const overlapStartX = sX;
       const overlapEndX = Math.min(eX, setX);
@@ -107,20 +107,20 @@ export function renderDayTimeline(options) {
       }
     }
 
-    // Dark post-sunset portion (Emerald Green)
+    // Dark post-sunset portion (Brushed Copper)
     if (maxLimit > sunsetH) {
       const darkStartX = Math.max(sX, setX);
       if (eX > darkStartX) {
-        rectsSvg += `<rect x="${darkStartX}" y="${barY}" width="${Math.max(2, eX - darkStartX)}" height="${barH}" fill="#10b981" rx="2" opacity="0.95" />`;
+        rectsSvg += `<rect x="${darkStartX}" y="${barY}" width="${Math.max(2, eX - darkStartX)}" height="${barH}" fill="#b3765c" rx="2" opacity="0.95" />`;
       }
     }
   }
 
-  // 7. Realtime "Now" Pointer (Cyan Needle)
+  // 7. Realtime "Now" Pointer (Crisp White Needle)
   const nowX = scaleX(nowH);
   const nowSvg = `
-    <line x1="${nowX}" y1="${barY - 3}" x2="${nowX}" y2="${barY + barH + 3}" stroke="#38bdf8" stroke-width="2" />
-    <polygon points="${nowX - 3},${barY - 4} ${nowX + 3},${barY - 4} ${nowX},${barY}" fill="#38bdf8" />
+    <line x1="${nowX}" y1="${barY - 3}" x2="${nowX}" y2="${barY + barH + 3}" stroke="#f3f4f6" stroke-width="2" />
+    <polygon points="${nowX - 3},${barY - 4} ${nowX + 3},${barY - 4} ${nowX},${barY}" fill="#f3f4f6" />
   `;
 
   const sunriseLabel = sunriseStr
@@ -139,8 +139,8 @@ export function renderDayTimeline(options) {
       <svg viewBox="0 0 ${width} ${height}" class="timeline-svg" style="width: 100%; height: auto; display: block;">
         <defs>
           <pattern id="overlap-hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-            <rect width="8" height="8" fill="#f59e0b" />
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#10b981" stroke-width="4" />
+            <rect width="8" height="8" fill="#e8cec3" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#b3765c" stroke-width="4" />
           </pattern>
         </defs>
         ${markersSvg}

@@ -80,8 +80,8 @@ export class AdaptiveGrowthLightCardEditor extends HTMLElement {
         }
         .chip {
           background: var(--card-background-color, rgba(255, 255, 255, 0.06));
-          border: 1px solid var(--primary-color, #10b981);
-          color: var(--primary-text-color, #f8fafc);
+          border: 1px solid rgba(201, 143, 117, 0.35);
+          color: var(--primary-text-color, #f3f4f6);
           padding: 6px 12px;
           border-radius: 16px;
           font-size: 12px;
@@ -90,16 +90,18 @@ export class AdaptiveGrowthLightCardEditor extends HTMLElement {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          transition: all 0.2s ease;
+          transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
         .chip:hover {
-          background: var(--primary-color, #10b981);
-          color: white;
+          background: rgba(201, 143, 117, 0.2);
+          border-color: #c98f75;
+          color: #e4bfb0;
         }
         .chip.active {
-          background: var(--primary-color, #10b981);
-          color: white;
-          box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+          background: #c98f75;
+          border-color: #c98f75;
+          color: #16181c;
+          box-shadow: none;
         }
       `;
       this.shadowRoot.appendChild(style);

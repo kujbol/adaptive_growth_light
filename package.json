@@ -1,6 +1,6 @@
 {
   "name": "adaptive-growth-light-card",
-  "version": "1.1.8",
+  "version": "1.1.9",
   "description": "Lovelace companion card for Home Assistant Adaptive Growth Light integration",
   "type": "module",
   "scripts": {

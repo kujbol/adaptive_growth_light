@@ -35,6 +35,6 @@ if (!window.customCards.some((c) => c.type === "adaptive-growth-light-card")) {
 
 console.info(
   `%c ADAPTIVE-GROWTH-LIGHT-CARD %c v${CARD_VERSION} `,
-  "color: white; background: #059669; font-weight: 700; border-radius: 3px 0 0 3px;",
-  "color: #10b981; background: #1f2937; font-weight: 700; border-radius: 0 3px 3px 0;"
+  "color: #16181c; background: #c98f75; font-weight: 700; border-radius: 3px 0 0 3px;",
+  "color: #e4bfb0; background: #1f2228; font-weight: 700; border-radius: 0 3px 3px 0;"
 );

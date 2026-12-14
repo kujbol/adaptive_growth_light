@@ -101,4 +101,14 @@ describe("Frontend Card - AdaptiveGrowthLightCard", () => {
       card.hass = {};
     });
   });
+
+  it("should use monochrome Brushed Copper palette with zero colored glow shadows", async () => {
+    const { CARD_STYLES } = await import("../src/styles.js");
+    assert(CARD_STYLES.includes("--agl-accent: #c98f75;"));
+    assert(!CARD_STYLES.includes("0 0 14px"));
+    assert(!CARD_STYLES.includes("0 0 16px"));
+    assert(!CARD_STYLES.includes("0 0 10px"));
+    assert(!CARD_STYLES.includes("0 0 30px"));
+    assert(!CARD_STYLES.includes("0 0 8px"));
+  });
 });

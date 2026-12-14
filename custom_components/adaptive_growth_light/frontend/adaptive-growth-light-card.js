@@ -1,5 +1,5 @@
 // frontend/src/constants.js
-var CARD_VERSION = "1.1.8";
+var CARD_VERSION = "1.1.9";
 var SPROUT_ICON = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93A8.001 8.001 0 014.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07A8.001 8.001 0 0111 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07A8.001 8.001 0 0119.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93A8.001 8.001 0 0113 19.93z";
 
 // frontend/src/styles.js
@@ -8,6 +8,20 @@ var CARD_STYLES = `
     display: block;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: #f3f4f6;
+    --agl-bg: #16181c;
+    --agl-surface: #1f2228;
+    --agl-border: rgba(255, 255, 255, 0.08);
+    --agl-border-hover: rgba(201, 143, 117, 0.40);
+    --agl-text: #f3f4f6;
+    --agl-text-muted: #9ca3af;
+    --agl-accent: #c98f75;
+    --agl-accent-light: #e4bfb0;
+    --agl-accent-mid: #b3765c;
+    --agl-accent-pale: #e8cec3;
+    --agl-accent-soft: rgba(201, 143, 117, 0.14);
+    --agl-accent-border: rgba(201, 143, 117, 0.28);
+    --agl-on-accent: #16181c;
+    --agl-track: rgba(255, 255, 255, 0.10);
   }
 
   /* Compact Tile View */
@@ -18,19 +32,18 @@ var CARD_STYLES = `
     padding: 12px 16px;
     min-height: 74px;
     box-sizing: border-box;
-    border-radius: 16px;
-    background: linear-gradient(135deg, rgba(20, 29, 25, 0.95) 0%, rgba(13, 20, 18, 0.98) 100%);
-    border: 1px solid rgba(52, 211, 153, 0.2);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    background: var(--agl-bg);
+    border: 1px solid var(--agl-border);
+    box-shadow: none;
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
     user-select: none;
     gap: 14px;
   }
   .compact-tile:hover {
-    border-color: rgba(52, 211, 153, 0.45);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 16px rgba(16, 185, 129, 0.12);
-    transform: translateY(-1px);
+    border-color: var(--agl-border-hover);
+    box-shadow: none;
   }
 
   .tile-left {
@@ -44,19 +57,20 @@ var CARD_STYLES = `
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(52, 211, 153, 0.25);
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: #34d399;
-    transition: all 0.3s ease;
+    color: var(--agl-text-muted);
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
   }
   .tile-icon-wrap.active {
-    box-shadow: 0 0 14px rgba(52, 211, 153, 0.5);
-    border-color: rgba(52, 211, 153, 0.6);
-    color: #10b981;
+    background: var(--agl-accent-soft);
+    border-color: var(--agl-accent-border);
+    color: var(--agl-accent);
+    box-shadow: none;
   }
   .tile-icon-wrap svg {
     width: 24px;
@@ -72,7 +86,7 @@ var CARD_STYLES = `
   .tile-title {
     font-size: 15px;
     font-weight: 600;
-    color: #f8fafc;
+    color: var(--agl-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -96,7 +110,7 @@ var CARD_STYLES = `
     font-weight: 600;
   }
   .tile-next {
-    color: #9ca3af;
+    color: var(--agl-text-muted);
     font-size: 11px;
     white-space: nowrap;
     overflow: hidden;
@@ -108,12 +122,12 @@ var CARD_STYLES = `
     gap: 6px;
     font-size: 11px;
     font-weight: 500;
-    color: #94a3b8;
+    color: var(--agl-text-muted);
     margin-top: 1px;
   }
-  .stat-sun { color: #f59e0b; }
-  .stat-supp { color: #10b981; }
-  .stat-target { color: #f1f5f9; font-weight: 600; }
+  .stat-sun { color: var(--agl-accent-pale); }
+  .stat-supp { color: var(--agl-accent); font-weight: 600; }
+  .stat-target { color: var(--agl-text); font-weight: 600; }
 
   .tile-right {
     display: flex;
@@ -122,13 +136,13 @@ var CARD_STYLES = `
     flex-shrink: 0;
   }
   .tile-chevron {
-    color: #64748b;
+    color: var(--agl-text-muted);
     display: flex;
     align-items: center;
-    transition: all 0.2s;
+    transition: color 0.2s ease, transform 0.2s ease;
   }
   .compact-tile:hover .tile-chevron {
-    color: #34d399;
+    color: var(--agl-accent-light);
     transform: translateX(2px);
   }
 
@@ -149,9 +163,9 @@ var CARD_STYLES = `
     position: absolute;
     cursor: pointer;
     top: 0; left: 0; right: 0; bottom: 0;
-    background-color: #374151;
-    border: 1px solid rgba(255,255,255,0.1);
-    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #2b2f37;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     border-radius: 24px;
   }
   .slider:before {
@@ -161,17 +175,19 @@ var CARD_STYLES = `
     width: 18px;
     left: 2px;
     bottom: 2px;
-    background-color: white;
-    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #d1d5db;
+    transition: transform 0.2s ease, background-color 0.2s ease;
     border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    box-shadow: none;
   }
   input:checked + .slider {
-    background-color: #059669;
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    background-color: var(--agl-accent);
+    border-color: var(--agl-accent);
+    box-shadow: none;
   }
   input:checked + .slider:before {
     transform: translateX(20px);
+    background-color: var(--agl-on-accent);
   }
 
   /* Modal Popup Dialog */
@@ -181,25 +197,25 @@ var CARD_STYLES = `
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
     z-index: 99999;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
     box-sizing: border-box;
-    animation: fadeIn 0.2s ease-out;
+    animation: fadeIn 0.18s ease-out;
   }
   @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
   }
   .modal-dialog {
-    background: linear-gradient(135deg, rgba(20, 29, 25, 0.98) 0%, rgba(13, 20, 18, 0.99) 100%);
-    border: 1px solid rgba(52, 211, 153, 0.3);
-    border-radius: 20px;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(16, 185, 129, 0.15);
+    background: var(--agl-bg);
+    border: 1px solid var(--agl-border-hover);
+    border-radius: 18px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
     width: 100%;
     max-width: 520px;
     max-height: 90vh;
@@ -207,10 +223,10 @@ var CARD_STYLES = `
     padding: 22px;
     box-sizing: border-box;
     position: relative;
-    animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   @keyframes scaleUp {
-    from { opacity: 0; transform: scale(0.95); }
+    from { opacity: 0; transform: scale(0.97); }
     to { opacity: 1; transform: scale(1); }
   }
   .modal-close-btn {
@@ -220,29 +236,28 @@ var CARD_STYLES = `
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #94a3b8;
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
+    color: var(--agl-text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     font-size: 16px;
-    transition: all 0.2s;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
   .modal-close-btn:hover {
-    background: rgba(239, 68, 68, 0.2);
-    color: #f87171;
-    border-color: rgba(239, 68, 68, 0.4);
+    background: var(--agl-accent-soft);
+    color: var(--agl-accent-light);
+    border-color: var(--agl-accent-border);
   }
 
   /* Permanently Expanded Card */
   .expanded-card {
-    background: linear-gradient(135deg, rgba(20, 29, 25, 0.95) 0%, rgba(13, 20, 18, 0.98) 100%);
-    backdrop-filter: blur(16px);
-    border-radius: 18px;
-    border: 1px solid rgba(52, 211, 153, 0.18);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    background: var(--agl-bg);
+    border-radius: 16px;
+    border: 1px solid var(--agl-border);
+    box-shadow: none;
     padding: 18px;
   }
 
@@ -262,29 +277,32 @@ var CARD_STYLES = `
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(52, 211, 153, 0.25);
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--agl-text-muted);
   }
   .plant-icon-wrap.active {
-    box-shadow: 0 0 16px rgba(52, 211, 153, 0.6);
-    border-color: rgba(52, 211, 153, 0.7);
+    background: var(--agl-accent-soft);
+    border-color: var(--agl-accent-border);
+    color: var(--agl-accent);
+    box-shadow: none;
   }
   .plant-icon-wrap svg {
     width: 22px;
     height: 22px;
-    fill: #34d399;
+    fill: currentColor;
   }
   .card-title {
     font-size: 17px;
     font-weight: 700;
-    color: #f9fafb;
+    color: var(--agl-text);
   }
   .card-subtitle {
     font-size: 11px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.8px;
     margin-top: 1px;
@@ -297,8 +315,11 @@ var CARD_STYLES = `
     justify-content: space-between;
     padding: 8px 12px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
     margin-bottom: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .badge {
     display: inline-flex;
@@ -310,28 +331,28 @@ var CARD_STYLES = `
     border-radius: 20px;
   }
   .badge-active-morn, .badge-active-eve {
-    background: rgba(16, 185, 129, 0.2);
-    color: #34d399;
-    border: 1px solid rgba(52, 211, 153, 0.4);
+    background: var(--agl-accent-soft);
+    color: var(--agl-accent-light);
+    border: 1px solid var(--agl-accent-border);
   }
   .badge-daylight {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.4);
+    background: rgba(232, 206, 195, 0.12);
+    color: var(--agl-accent-pale);
+    border: 1px solid rgba(232, 206, 195, 0.28);
   }
   .badge-idle {
-    background: rgba(107, 114, 128, 0.2);
-    color: #9ca3af;
-    border: 1px solid rgba(156, 163, 175, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--agl-text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
   .badge-disabled {
-    background: rgba(239, 68, 68, 0.2);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    color: #7c8491;
+    border: 1px solid rgba(255, 255, 255, 0.10);
   }
   .next-session-text {
     font-size: 12px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -339,9 +360,9 @@ var CARD_STYLES = `
 
   /* Day Timeline */
   .day-timeline-card {
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
+    border-radius: 12px;
     padding: 12px;
     margin-bottom: 14px;
   }
@@ -350,19 +371,20 @@ var CARD_STYLES = `
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
+    gap: 8px;
   }
   .timeline-title {
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .earliest-badge {
     font-size: 11px;
-    background: rgba(16, 185, 129, 0.15);
-    color: #34d399;
-    border: 1px solid rgba(52, 211, 153, 0.3);
+    background: var(--agl-accent-soft);
+    color: var(--agl-accent-light);
+    border: 1px solid var(--agl-accent-border);
     border-radius: 6px;
     padding: 2px 8px;
   }
@@ -372,7 +394,7 @@ var CARD_STYLES = `
     gap: 12px;
     margin-top: 8px;
     font-size: 10px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .legend-item {
     display: inline-flex;
@@ -384,12 +406,16 @@ var CARD_STYLES = `
     height: 8px;
     border-radius: 50%;
   }
-  .sun-dot { background: #f59e0b; }
-  .plant-dot { background: #10b981; }
+  .sun-dot { background: var(--agl-accent-pale); }
+  .plant-dot { background: var(--agl-accent-mid); }
   .overlap-dot {
-    background: repeating-linear-gradient(45deg, #f59e0b, #f59e0b 2px, #10b981 2px, #10b981 4px);
+    background: repeating-linear-gradient(45deg, #e8cec3, #e8cec3 2px, #b3765c 2px, #b3765c 4px);
   }
-  .cutoff-dot { background: rgba(239, 68, 68, 0.8); }
+  .cutoff-dot {
+    background: rgba(179, 118, 92, 0.35);
+    border: 1px dashed rgba(201, 143, 117, 0.7);
+    box-sizing: border-box;
+  }
 
   /* Metrics 3-Grid */
   .metrics-grid {
@@ -399,9 +425,9 @@ var CARD_STYLES = `
     margin-bottom: 14px;
   }
   .metric-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
+    border-radius: 10px;
     padding: 10px 8px;
     text-align: center;
     display: flex;
@@ -409,33 +435,33 @@ var CARD_STYLES = `
     gap: 3px;
   }
   .metric-card.highlight {
-    border-color: rgba(52, 211, 153, 0.3);
-    background: rgba(16, 185, 129, 0.05);
+    border-color: var(--agl-accent-border);
+    background: var(--agl-accent-soft);
   }
   .metric-card.sun {
-    border-color: rgba(245, 158, 11, 0.3);
-    background: rgba(245, 158, 11, 0.05);
+    border-color: var(--agl-border);
+    background: var(--agl-surface);
   }
   .metric-label {
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .metric-value {
     font-size: 18px;
     font-weight: 700;
-    color: #f3f4f6;
+    color: var(--agl-text);
   }
-  .metric-card.highlight .metric-value { color: #10b981; }
-  .metric-card.sun .metric-value { color: #f59e0b; }
+  .metric-card.highlight .metric-value { color: var(--agl-accent-light); }
+  .metric-card.sun .metric-value { color: var(--agl-accent-pale); }
 
   /* Controls Panel */
   .controls-panel {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--agl-border);
     padding-top: 14px;
     margin-top: 6px;
   }
@@ -449,10 +475,10 @@ var CARD_STYLES = `
     justify-content: space-between;
     font-size: 12px;
     font-weight: 500;
-    color: #d1d5db;
+    color: var(--agl-text-muted);
   }
   .control-value {
-    color: #34d399;
+    color: var(--agl-accent-light);
     font-weight: 600;
   }
   input[type=range] {
@@ -467,18 +493,35 @@ var CARD_STYLES = `
     width: 100%;
     height: 6px;
     cursor: pointer;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--agl-track);
     border-radius: 4px;
   }
   input[type=range]::-webkit-slider-thumb {
-    height: 18px;
-    width: 18px;
+    height: 16px;
+    width: 16px;
     border-radius: 50%;
-    background: #10b981;
+    background: var(--agl-accent-light);
+    border: 2px solid var(--agl-bg);
     cursor: pointer;
     -webkit-appearance: none;
-    margin-top: -6px;
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    margin-top: -5px;
+    box-shadow: none;
+  }
+  input[type=range]::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: var(--agl-track);
+    border-radius: 4px;
+  }
+  input[type=range]::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: var(--agl-accent-light);
+    border: 2px solid var(--agl-bg);
+    cursor: pointer;
+    box-shadow: none;
   }
   .mode-btn-group {
     display: flex;
@@ -487,19 +530,23 @@ var CARD_STYLES = `
   .mode-btn {
     flex: 1;
     padding: 7px 6px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
     border-radius: 8px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .mode-btn:hover {
+    border-color: var(--agl-border-hover);
+    color: var(--agl-text);
   }
   .mode-btn.active {
-    background: rgba(16, 185, 129, 0.2);
-    border-color: #10b981;
-    color: #34d399;
+    background: var(--agl-accent-soft);
+    border-color: var(--agl-accent);
+    color: var(--agl-accent-light);
   }
   .cutoff-row {
     display: flex;
@@ -513,22 +560,25 @@ var CARD_STYLES = `
   }
   .cutoff-group label {
     font-size: 10px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .cutoff-group input[type=time] {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
     border-radius: 8px;
-    color: #f3f4f6;
+    color: var(--agl-text);
     padding: 6px 8px;
     font-size: 12px;
     outline: none;
   }
+  .cutoff-group input[type=time]:focus {
+    border-color: var(--agl-accent);
+  }
 
   /* Seasonal Chart */
   .seasonal-chart-card {
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--agl-surface);
+    border: 1px solid var(--agl-border);
     border-radius: 12px;
     padding: 10px;
   }
@@ -543,13 +593,13 @@ var CARD_STYLES = `
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .seasonal-legend {
     display: flex;
     gap: 8px;
     font-size: 9px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .target-override-row {
     display: flex;
@@ -557,24 +607,26 @@ var CARD_STYLES = `
     justify-content: space-between;
     margin-top: 6px;
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--agl-border);
   }
   .target-override-text {
     font-size: 11px;
-    color: #9ca3af;
+    color: var(--agl-text-muted);
   }
   .manual-btn {
     padding: 6px 12px;
-    background: rgba(16, 185, 129, 0.15);
-    border: 1px solid rgba(52, 211, 153, 0.3);
+    background: var(--agl-accent-soft);
+    border: 1px solid var(--agl-accent-border);
     border-radius: 8px;
-    color: #34d399;
+    color: var(--agl-accent-light);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
   .manual-btn:hover {
-    background: rgba(16, 185, 129, 0.25);
+    background: rgba(201, 143, 117, 0.24);
+    border-color: var(--agl-accent);
   }
 `;
 
@@ -670,25 +722,25 @@ function renderDayTimeline(options) {
     `;
   });
   let rectsSvg = "";
-  rectsSvg += `<rect x="0" y="${barY}" width="${width}" height="${barH}" rx="4" fill="rgba(255,255,255,0.06)" />`;
+  rectsSvg += `<rect x="0" y="${barY}" width="${width}" height="${barH}" rx="4" fill="rgba(255,255,255,0.10)" />`;
   if (earliestCutoffH && earliestCutoffH > 0) {
     const cutX = scaleX(earliestCutoffH);
-    rectsSvg += `<rect x="0" y="${barY}" width="${cutX}" height="${barH}" rx="4" fill="rgba(239, 68, 68, 0.18)" stroke="rgba(239, 68, 68, 0.35)" stroke-dasharray="2,2" stroke-width="1" />`;
+    rectsSvg += `<rect x="0" y="${barY}" width="${cutX}" height="${barH}" rx="4" fill="rgba(179, 118, 92, 0.22)" stroke="rgba(201, 143, 117, 0.45)" stroke-dasharray="2,2" stroke-width="1" />`;
   }
   if (latestCutoffH && latestCutoffH < 24) {
     const cutX = scaleX(latestCutoffH);
-    rectsSvg += `<rect x="${cutX}" y="${barY}" width="${width - cutX}" height="${barH}" rx="4" fill="rgba(239, 68, 68, 0.18)" stroke="rgba(239, 68, 68, 0.35)" stroke-dasharray="2,2" stroke-width="1" />`;
+    rectsSvg += `<rect x="${cutX}" y="${barY}" width="${width - cutX}" height="${barH}" rx="4" fill="rgba(179, 118, 92, 0.22)" stroke="rgba(201, 143, 117, 0.45)" stroke-dasharray="2,2" stroke-width="1" />`;
   }
   const sunStartX = scaleX(sunriseH);
   const sunEndX = scaleX(sunsetH);
-  rectsSvg += `<rect x="${sunStartX}" y="${barY}" width="${Math.max(2, sunEndX - sunStartX)}" height="${barH}" fill="#f59e0b" rx="2" opacity="0.95" />`;
+  rectsSvg += `<rect x="${sunStartX}" y="${barY}" width="${Math.max(2, sunEndX - sunStartX)}" height="${barH}" fill="#e8cec3" rx="2" opacity="0.95" />`;
   if (mornStartH !== null && mornEndH !== null && mornEndH > mornStartH) {
     const sX = scaleX(mornStartH);
     const sunX = scaleX(sunriseH);
     const eX = scaleX(mornEndH);
     if (mornStartH < sunriseH) {
       const darkEndX = Math.min(eX, sunX);
-      rectsSvg += `<rect x="${sX}" y="${barY}" width="${Math.max(2, darkEndX - sX)}" height="${barH}" fill="#10b981" rx="2" opacity="0.95" />`;
+      rectsSvg += `<rect x="${sX}" y="${barY}" width="${Math.max(2, darkEndX - sX)}" height="${barH}" fill="#b3765c" rx="2" opacity="0.95" />`;
     }
     if (mornEndH > sunriseH) {
       const overlapStartX = Math.max(sX, sunX);
@@ -713,14 +765,14 @@ function renderDayTimeline(options) {
     if (maxLimit > sunsetH) {
       const darkStartX = Math.max(sX, setX);
       if (eX > darkStartX) {
-        rectsSvg += `<rect x="${darkStartX}" y="${barY}" width="${Math.max(2, eX - darkStartX)}" height="${barH}" fill="#10b981" rx="2" opacity="0.95" />`;
+        rectsSvg += `<rect x="${darkStartX}" y="${barY}" width="${Math.max(2, eX - darkStartX)}" height="${barH}" fill="#b3765c" rx="2" opacity="0.95" />`;
       }
     }
   }
   const nowX = scaleX(nowH);
   const nowSvg = `
-    <line x1="${nowX}" y1="${barY - 3}" x2="${nowX}" y2="${barY + barH + 3}" stroke="#38bdf8" stroke-width="2" />
-    <polygon points="${nowX - 3},${barY - 4} ${nowX + 3},${barY - 4} ${nowX},${barY}" fill="#38bdf8" />
+    <line x1="${nowX}" y1="${barY - 3}" x2="${nowX}" y2="${barY + barH + 3}" stroke="#f3f4f6" stroke-width="2" />
+    <polygon points="${nowX - 3},${barY - 4} ${nowX + 3},${barY - 4} ${nowX},${barY}" fill="#f3f4f6" />
   `;
   const sunriseLabel = sunriseStr ? new Date(sunriseStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "06:12";
   const sunsetLabel = sunsetStr ? new Date(sunsetStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "18:48";
@@ -733,8 +785,8 @@ function renderDayTimeline(options) {
       <svg viewBox="0 0 ${width} ${height}" class="timeline-svg" style="width: 100%; height: auto; display: block;">
         <defs>
           <pattern id="overlap-hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-            <rect width="8" height="8" fill="#f59e0b" />
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#10b981" stroke-width="4" />
+            <rect width="8" height="8" fill="#e8cec3" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#b3765c" stroke-width="4" />
           </pattern>
         </defs>
         ${markersSvg}
@@ -773,10 +825,10 @@ function renderSeasonalChart(seasonalMonths, currentTarget) {
     const suppY = natY - suppPixelH;
     const isCurrent = m.month === currentMonthIdx;
     barsSvg += `
-      <rect x="${x}" y="${natY}" width="${barWidth}" height="${natPixelH}" fill="url(#sun-grad)" rx="2" opacity="${isCurrent ? "1.0" : "0.8"}" />
-      ${suppPixelH > 0 ? `<rect x="${x}" y="${suppY}" width="${barWidth}" height="${suppPixelH}" fill="url(#plant-grad)" rx="2" opacity="${isCurrent ? "1.0" : "0.85"}" />` : ""}
-      ${isCurrent ? `<rect x="${x - 1}" y="${suppPixelH > 0 ? suppY - 1 : natY - 1}" width="${barWidth + 2}" height="${natPixelH + suppPixelH + 2}" fill="none" stroke="#34d399" stroke-width="1.5" rx="3" />` : ""}
-      <text x="${x + barWidth / 2}" y="${chartHeight - 6}" text-anchor="middle" font-size="8" fill="${isCurrent ? "#34d399" : "#9ca3af"}" font-weight="${isCurrent ? "700" : "500"}">
+      <rect x="${x}" y="${natY}" width="${barWidth}" height="${natPixelH}" fill="url(#sun-grad)" rx="2" opacity="${isCurrent ? "1.0" : "0.75"}" />
+      ${suppPixelH > 0 ? `<rect x="${x}" y="${suppY}" width="${barWidth}" height="${suppPixelH}" fill="url(#plant-grad)" rx="2" opacity="${isCurrent ? "1.0" : "0.8"}" />` : ""}
+      ${isCurrent ? `<rect x="${x - 1}" y="${suppPixelH > 0 ? suppY - 1 : natY - 1}" width="${barWidth + 2}" height="${natPixelH + suppPixelH + 2}" fill="none" stroke="#f3f4f6" stroke-width="1.2" rx="3" />` : ""}
+      <text x="${x + barWidth / 2}" y="${chartHeight - 6}" text-anchor="middle" font-size="8" fill="${isCurrent ? "#f3f4f6" : "#9ca3af"}" font-weight="${isCurrent ? "700" : "500"}">
         ${m.month_name ? m.month_name.substring(0, 1) : m.month}
       </text>
     `;
@@ -794,20 +846,20 @@ function renderSeasonalChart(seasonalMonths, currentTarget) {
       <svg viewBox="0 0 ${chartWidth} ${chartHeight}" style="width: 100%; height: auto; display: block;">
         <defs>
           <linearGradient id="sun-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fbbf24" />
-            <stop offset="100%" stop-color="#d97706" />
+            <stop offset="0%" stop-color="#efe0d8" />
+            <stop offset="100%" stop-color="#e8cec3" />
           </linearGradient>
           <linearGradient id="plant-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#34d399" />
-            <stop offset="100%" stop-color="#059669" />
+            <stop offset="0%" stop-color="#c98f75" />
+            <stop offset="100%" stop-color="#b3765c" />
           </linearGradient>
         </defs>
         <line x1="0" y1="${chartHeight - 20 - 8 / maxHourScale * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - 8 / maxHourScale * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
         <line x1="0" y1="${chartHeight - 20 - 12 / maxHourScale * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - 12 / maxHourScale * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
         <line x1="0" y1="${chartHeight - 20 - 16 / maxHourScale * (chartHeight - 20)}" x2="${chartWidth}" y2="${chartHeight - 20 - 16 / maxHourScale * (chartHeight - 20)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" />
         ${barsSvg}
-        <line x1="0" y1="${targetY}" x2="${chartWidth}" y2="${targetY}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.8" />
-        <text x="${chartWidth - 2}" y="${targetY - 3}" text-anchor="end" font-size="8" fill="#38bdf8" font-weight="600">Target ${currentTarget}h</text>
+        <line x1="0" y1="${targetY}" x2="${chartWidth}" y2="${targetY}" stroke="#e4bfb0" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.85" />
+        <text x="${chartWidth - 2}" y="${targetY - 3}" text-anchor="end" font-size="8" fill="#e4bfb0" font-weight="600">Target ${currentTarget}h</text>
       </svg>
     </div>
   `;
@@ -1405,8 +1457,8 @@ var AdaptiveGrowthLightCardEditor = class extends HTMLElement {
         }
         .chip {
           background: var(--card-background-color, rgba(255, 255, 255, 0.06));
-          border: 1px solid var(--primary-color, #10b981);
-          color: var(--primary-text-color, #f8fafc);
+          border: 1px solid rgba(201, 143, 117, 0.35);
+          color: var(--primary-text-color, #f3f4f6);
           padding: 6px 12px;
           border-radius: 16px;
           font-size: 12px;
@@ -1415,16 +1467,18 @@ var AdaptiveGrowthLightCardEditor = class extends HTMLElement {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          transition: all 0.2s ease;
+          transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
         .chip:hover {
-          background: var(--primary-color, #10b981);
-          color: white;
+          background: rgba(201, 143, 117, 0.2);
+          border-color: #c98f75;
+          color: #e4bfb0;
         }
         .chip.active {
-          background: var(--primary-color, #10b981);
-          color: white;
-          box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+          background: #c98f75;
+          border-color: #c98f75;
+          color: #16181c;
+          box-shadow: none;
         }
       `;
       this.shadowRoot.appendChild(style);
@@ -1545,8 +1599,8 @@ if (!window.customCards.some((c) => c.type === "adaptive-growth-light-card")) {
 }
 console.info(
   `%c ADAPTIVE-GROWTH-LIGHT-CARD %c v${CARD_VERSION} `,
-  "color: white; background: #059669; font-weight: 700; border-radius: 3px 0 0 3px;",
-  "color: #10b981; background: #1f2937; font-weight: 700; border-radius: 0 3px 3px 0;"
+  "color: #16181c; background: #c98f75; font-weight: 700; border-radius: 3px 0 0 3px;",
+  "color: #e4bfb0; background: #1f2228; font-weight: 700; border-radius: 0 3px 3px 0;"
 );
 export {
   AdaptiveGrowthLightCard,
